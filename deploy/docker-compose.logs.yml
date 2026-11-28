@@ -1,0 +1,36 @@
+# Optional overlay: a log viewer (Dozzle) showing every Diariz container's log live, with search and
+# side-by-side views - and the Logs link in Settings > Maintenance that opens it.
+#
+# Opt-in, and a separate file so the core stack is unchanged. Turn it on with COMPOSE_FILE in deploy/.env
+# (see .env.example). Then: http://localhost:8082 on the host, or Settings > Maintenance > Logs.
+#
+# Reachable from the host only. Dozzle reads the Docker socket, and Docker's API through that socket amounts
+# to control of the host (the :ro mount does not change that), so the port is bound to 127.0.0.1, its actions
+# and shell are off, and it shows only this project's containers. No Dozzle Cloud: logs never leave the box.
+# Docker keeps the logs (rotated by its log driver): they survive restarts, not a container re-create.
+name: diariz
+
+services:
+  dozzle:
+    image: amir20/dozzle:v11.5.0
+    container_name: diariz-dozzle
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Dozzle's own settings (saved searches, layout), so they survive a container re-create.
+      - dozzle_data:/data
+    environment:
+      DOZZLE_FILTER: "label=com.docker.compose.project=diariz"
+      DOZZLE_NO_ANALYTICS: "true"
+      DOZZLE_ENABLE_ACTIONS: "false"
+      DOZZLE_ENABLE_SHELL: "false"
+
+  # The Logs link in Settings > Maintenance points at the viewer above.
+  api:
+    environment:
+      Logs__ViewerUrl: ${LOG_VIEWER_URL:-http://localhost:8082}
+
+volumes:
+  dozzle_data:

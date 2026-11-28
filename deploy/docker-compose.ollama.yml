@@ -1,0 +1,55 @@
+# Optional overlay: a local LLM (Ollama) for summaries, minutes, actions, tags and semantic search, so an
+# installation needs no external AI service and has no per-use cost.
+#
+# Opt-in, and a separate file so the core stack is unchanged for anyone using an external endpoint. Turn it on
+# with COMPOSE_FILE in deploy/.env (see .env.example), then point the API at it in the same file:
+#   SUMMARY_API_BASE=http://ollama:11434/v1
+#   SUMMARY_MODEL=qwen2.5:7b
+#   LLM_DEFAULT_TIMEOUT_SECONDS=1200      # CPU inference: a long meeting's minutes take minutes, not seconds
+# EMBED_API_BASE can stay empty: embeddings then use the same endpoint, with EMBED_MODEL=nomic-embed-text.
+#
+# CPU only, on purpose: on a single small GPU (6 GB) WhisperX and pyannote need all of it, and an LLM sharing
+# the card would push transcription out of memory. Slower, but nothing competes with the transcription.
+# The port is not published: only the Diariz containers reach Ollama, on the compose network.
+name: diariz
+
+services:
+  ollama:
+    image: ollama/ollama:0.20.7
+    container_name: diariz-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      OLLAMA_LLM_LIBRARY: cpu
+      # Unload an idle model after 5 minutes, giving its RAM back between jobs.
+      OLLAMA_KEEP_ALIVE: 5m
+      # Ollama's own default (2048) truncates a meeting transcript; 8192 fits a 7B model in CPU RAM.
+      OLLAMA_CONTEXT_LENGTH: "8192"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # One-shot: downloads the models on first start (several GB, once - they stay in the ollama_data volume).
+  # On later starts it only checks they are there and exits. Models: OLLAMA_PULL_MODELS in deploy/.env,
+  # space-separated, by default the summary and embedding models above.
+  ollama-pull:
+    image: ollama/ollama:0.20.7
+    restart: "no"
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for m in ${OLLAMA_PULL_MODELS:-qwen2.5:7b nomic-embed-text}; do
+          echo "Pulling $$m"
+          ollama pull "$$m" || exit 1
+        done
+
+volumes:
+  ollama_data:

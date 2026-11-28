@@ -29,8 +29,10 @@ the fork**: the upstream maintainer does not take our features, so nothing is pr
   `docs/features.md` / README / `CAPABILITIES` updates. The project's
   requirements, decisions and open questions (Italian, Filcronet standard) live in the separate documentation
   folder `E:\progetti\Microsoft\Diariz\Documentation` (`requisiti.md`, `decisioni.md`, `aperti.md`).
-- **Never commit** `deploy/docker-compose.yml` local changes (Ollama service) or `start-diariz.ps1`: they are
-  this machine's installation, not product code.
+- **Ollama and Dozzle are optional overlays** (`deploy/docker-compose.ollama.yml`, `deploy/docker-compose.logs.yml`,
+  switched on with `COMPOSE_FILE` in `deploy/.env`; see `docs/Local_LLM_and_Log_Viewer.md`). Never commit this
+  machine's own files: `start-diariz.ps1` and any `deploy/docker-compose.override.yml` (both in `.git/info/exclude`),
+  and `deploy/docker-compose.yml` stays identical to the repo.
 
 ## What this is
 
