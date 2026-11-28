@@ -9,6 +9,18 @@ import type { Release } from "./types";
 /// safety net rather than the trigger; the historical epochs average 16.
 export const RECENT: Release[] = [
   {
+    version: "0.284.2",
+    date: "2026-11-28",
+    pr: 14,
+    fork: true,
+    headline: "Help for the Claude Code menu, and for what changed this week",
+    summary:
+      "A new help article, Minutes with your own Claude Code, explains how to set up the Claude Code menu on each computer, use it, and what to do when it does not work; the Claude Code on this PC card links to it. The help now also covers the Attachments context in formulas, the tools Claude gets over MCP to read a meeting's attachments and save a document on it, downloading attachments, the Logs link in Settings > Maintenance, running the AI model inside Diariz with Ollama, and the catch-up jobs that respect each recording's AI steps.",
+    added: [
+      "Help article: Minutes with your own Claude Code",
+    ],
+  },
+  {
     version: "0.284.1",
     date: "2026-11-28",
     pr: 13,

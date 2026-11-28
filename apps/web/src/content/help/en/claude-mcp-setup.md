@@ -40,8 +40,12 @@ An MCP token works **only** on `/mcp`. It is rejected on the REST API, and an AP
 One command:
 
 ```
-claude mcp add --transport http diariz https://your-server/mcp --header "Authorization: Bearer dz_mcp_..."
+claude mcp add --transport http diariz https://your-server/mcp --header "Authorization: Bearer dz_mcp_..." --scope user
 ```
+
+`--scope user` makes Diariz available to Claude Code in every folder, not only the one you ran it in. Run the
+command in your own terminal, so the token does not end up in a conversation. To have Claude Code write the
+minutes of a meeting from a button in Diariz, see [Minutes with your own Claude Code](/help/claude-code-menu).
 
 ## Claude Desktop
 
@@ -84,10 +88,12 @@ Revoke it any time from the **Connected apps** list on the same MCP access card.
 Claude gets the same tools the in-app chat has, respecting your per-tool choices on the **Assistant** tab in Preferences:
 finding who said something, what a person said about a topic, searching transcripts, when a topic came
 up, counting mentions, listing recordings and action items, summaries, attendees, talk time, transcript
-context, minutes, and recording details.
+context, minutes, recording details, and the text of the files attached to a meeting.
 
-Two of them **act** rather than read: **send an email** (always to your own address) and **run a
-formula**.
+Three of them **act** rather than read: **send an email** (always to your own address), **run a
+formula**, and **save a Markdown document** onto one of your recordings as an attachment - so Claude can
+write the minutes from the transcript and your notes and leave them in Diariz, ready to download. The
+last one is offered to Claude only, not to the in-app chat, which has its own way to save a note.
 
 Your recordings are also exposed as resources, so you can @-mention a specific meeting, and three
 starter prompts are available: summarise the last meeting, open action items, and find a discussion on a

@@ -196,6 +196,17 @@ A Platform Administrator can also choose whether minutes generate with one call 
 structure) or a single call (fewer tokens), and switch API access, Claude/MCP, and Automations on or off
 independently.
 
+**Settings > Maintenance > Logs** opens the log viewer installed beside Diariz (if your administrator set
+one up): the log of every service - API, transcription worker, web, database - live and searchable. Keep it
+open while you start something to see what happens and whether it fails.
+
+## Running the AI model inside Diariz
+
+A Diariz installation can run its own model with **Ollama**, switched on by the administrator in the
+deployment settings (`docker-compose.ollama.yml`): it runs on the server's processor, downloads its models on
+first start, and needs no external AI service. Point the models here at `http://ollama:11434/v1`. It is
+slower than a cloud model, so raise the response timeout.
+
 ## LLM usage log
 
 The AI settings also carry an **LLM usage log**: a master switch, a retention window in days (0 keeps

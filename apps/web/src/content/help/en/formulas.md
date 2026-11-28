@@ -27,7 +27,8 @@ structure the model felt like producing.
 
 ## The context
 
-The context is any mix of the transcript, your notes, the summary, the minutes, and the action items.
+The context is any mix of the transcript, your notes, the files attached to the meeting, the summary, the
+minutes, and the action items.
 It is exactly what the formula is allowed to see, and nothing more.
 
 ## Running one
