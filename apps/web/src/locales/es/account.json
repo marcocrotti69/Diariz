@@ -742,5 +742,17 @@
   "claudeBridgeActions": "Acciones: {{actions}}",
   "claudeBridgeNotRunning": "No está en marcha en este PC. Para configurarlo, con Claude Code instalado y conectado a Diariz por MCP, ejecuta",
   "claudeBridgeUrl": "Dirección del puente",
-  "claudeBridgeCheck": "Comprobar"
+  "claudeBridgeCheck": "Comprobar",
+  "claudeBridgeAddAction": "Añadir una acción personal",
+  "claudeBridgeTeam": "equipo",
+  "claudeBridgePersonal": "personal",
+  "claudeBridgeRemove": "Quitar",
+  "claudeBridgeRemoveAction": "Quitar {{label}}",
+  "claudeBridgeLabel": "Nombre en el menú",
+  "claudeBridgeSkill": "Skill",
+  "claudeBridgePrompt": "Instrucción para Claude Code",
+  "claudeBridgePromptHint": "Se rellena a partir del skill; cámbiala si lo necesitas. Debe contener {recordingId}, que se sustituye por la grabación en la que se usa el menú. Claude Code solo puede usar las herramientas de Diariz y tus skills.",
+  "claudeBridgeCancel": "Cancelar",
+  "claudeBridgeSaveAction": "Guardar acción",
+  "claudeBridgeSaveFailed": "El puente rechazó la acción: revisa el nombre y que la instrucción contenga {recordingId}."
 }

@@ -54,9 +54,20 @@ stopped.
 
 ## The actions in the menu
 
-The menu lists the actions configured in the bridge, in `tools\claude-bridge\bridge.json` on each computer:
-each has a name for the menu and the instruction given to Claude Code. To add one, add an entry and run the
-installer again. Your administrator may have set up more than one.
+The menu has two kinds of action, both listed on the **Claude Code on this PC** card in **Preferences >
+Integrations**:
+
+- **Team actions** (marked *team*) are the same for everyone. They come with Diariz, in
+  `tools\claude-bridge\bridge.json`, and change only with a Diariz update.
+- **Personal actions** (marked *personal*) are yours, on this computer only. Add one on the card with **Add a
+  personal action**: give it a **name in the menu** and the **skill** to use, and the instruction for Claude
+  Code fills itself in - change it if you need to. Remove one with **Remove**. They are kept by the bridge in
+  `%LOCALAPPDATA%\DiarizClaudeBridge\bridge.local.json`, outside Diariz's folder, so an update never touches
+  them.
+
+The instruction must contain `{recordingId}`, which becomes the recording you use the menu on. The skill must
+work without asking questions (nobody can answer) and save its result in Diariz; like the team actions, it can
+only use Diariz's tools and your skills. A personal action cannot take the name of a team action.
 
 ## If it does not work
 

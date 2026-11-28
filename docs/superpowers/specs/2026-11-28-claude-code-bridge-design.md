@@ -39,3 +39,13 @@ Pester (`tools/claude-bridge/tests`): origin, host, action lookup, prompt (GUID 
 `ClaudeCodeMenu` (hidden without bridge, runs an action and refreshes attachments, shows a failure),
 `ClaudeCodeBridgeCard` (running / not running). Manual: endpoints and refusals checked with curl against a running
 bridge (no origin, other origin, rebinding host, bad id, unknown action).
+
+## Addendum (0.285.0, fork PR #15): personal actions
+Team actions stay in `bridge.json` (versioned). Each user can also have personal actions, kept by the bridge in
+`%LOCALAPPDATA%\DiarizClaudeBridge\bridge.local.json` (outside the repository, so updates never touch them) and
+managed from the *Claude Code on this PC* card: name + skill, prompt generated from the team template and
+editable. `GET`/`PUT /actions/personal`; `/health` marks each action `personal`. Rules (Pester-tested): id slug
+(max 40), label 1-60, prompt <= 4000 chars and containing `{recordingId}`, at most 50; a personal id can never
+shadow a team id; an invalid entry in a hand-edited file is dropped, not fatal. Editing from the page is within
+the existing trust boundary: only the configured Diariz origin can call the bridge, and whatever a prompt says,
+the run can only use the allowed tools (Diariz MCP + Skill).

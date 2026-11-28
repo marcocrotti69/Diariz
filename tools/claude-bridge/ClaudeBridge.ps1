@@ -10,9 +10,15 @@
   `allowedTools` - by default the Diariz MCP tools and skills: no shell, no file writes. The result is saved into
   Diariz by Claude Code itself (save_markdown_attachment), so the bridge never handles meeting content.
 
-  Endpoints:  GET /health          -> { ok, version, actions: [{ id, label }] }
-              POST /run            <- { action, recordingId }  -> { id }
-              GET /jobs/{id}       -> { id, state: running|done|failed, output }
+  Actions: the team's in bridge.json (versioned with Diariz), plus this user's personal ones in
+  %LOCALAPPDATA%\DiarizClaudeBridge\bridge.local.json (outside the repository; edited from Diariz, Preferences >
+  Integrations > Claude Code on this PC). A personal action never replaces a team action.
+
+  Endpoints:  GET /health              -> { ok, version, actions: [{ id, label, personal }] }
+              GET /actions/personal    -> { actions: [{ id, label, prompt }] }
+              PUT /actions/personal    <- { actions: [{ id, label, prompt }] }  (replaces the personal list)
+              POST /run                <- { action, recordingId }  -> { id }
+              GET /jobs/{id}           -> { id, state: running|done|failed, output }
 
   Start:  powershell -NoProfile -ExecutionPolicy Bypass -File ClaudeBridge.ps1   (Install-ClaudeBridge.ps1 sets
   this up to start with Windows). Windows PowerShell 5.1 compatible.
@@ -22,7 +28,7 @@ param([string]$ConfigPath = (Join-Path $PSScriptRoot 'bridge.json'))
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'ClaudeBridge.Core.psm1') -Force
 
-$BridgeVersion = '1.0'
+$BridgeVersion = '1.1'
 $config = [IO.File]::ReadAllText($ConfigPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
 $port = [int]$config.port
 $timeoutMinutes = if ($config.timeoutMinutes) { [int]$config.timeoutMinutes } else { 30 }
@@ -31,7 +37,16 @@ $home_ = Join-Path $env:LOCALAPPDATA 'DiarizClaudeBridge'
 $jobsDir = Join-Path $home_ 'jobs'
 New-Item -ItemType Directory -Force -Path $jobsDir | Out-Null
 $logPath = Join-Path $home_ 'bridge.log'
+$personalPath = Join-Path $home_ 'bridge.local.json'
 $utf8 = New-Object Text.UTF8Encoding($false)
+
+function Read-PersonalActions {
+    if (-not (Test-Path $personalPath)) { return @() }
+    try { return @(([IO.File]::ReadAllText($personalPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).actions) }
+    catch { return @() }
+}
+$personal = Read-PersonalActions
+$menu = [pscustomobject]@{ actions = @(Merge-BridgeActions -Shared $config.actions -Personal $personal) }
 
 function Write-BridgeLog([string]$message) {
     [IO.File]::AppendAllText($logPath, ("{0:yyyy-MM-dd HH:mm:ss} {1}`r`n" -f (Get-Date), $message), $utf8)
@@ -126,20 +141,46 @@ while ($listener.IsListening) {
         }
         $path = $req.Url.AbsolutePath.TrimEnd('/')
         if ($req.HttpMethod -eq 'OPTIONS') {
-            $ctx.Response.Headers['Access-Control-Allow-Methods'] = 'GET, POST'
+            $ctx.Response.Headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT'
             $ctx.Response.Headers['Access-Control-Allow-Headers'] = 'Content-Type'
             $ctx.Response.Headers['Access-Control-Allow-Private-Network'] = 'true'
             $ctx.Response.Headers['Access-Control-Max-Age'] = '600'
             Send-Json $ctx 200 @{} $origin
         }
         elseif ($req.HttpMethod -eq 'GET' -and $path -eq '/health') {
-            $actions = @($config.actions | ForEach-Object { [ordered]@{ id = $_.id; label = $_.label } })
+            $actions = @($menu.actions | ForEach-Object { [ordered]@{ id = $_.id; label = $_.label; personal = $_.personal } })
             Send-Json $ctx 200 ([ordered]@{ ok = $true; version = $BridgeVersion; actions = $actions }) $origin
+        }
+        elseif ($req.HttpMethod -eq 'GET' -and $path -eq '/actions/personal') {
+            $list = @($personal | ForEach-Object { [ordered]@{ id = $_.id; label = $_.label; prompt = $_.prompt } })
+            Send-Json $ctx 200 @{ actions = $list } $origin
+        }
+        elseif ($req.HttpMethod -eq 'PUT' -and $path -eq '/actions/personal') {
+            $raw = (New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)).ReadToEnd()
+            if ($raw.Length -gt 200000) { Send-Json $ctx 413 @{ error = 'too large' } $origin; continue }
+            $incoming = @(($raw | ConvertFrom-Json).actions)
+            if ($incoming.Count -gt 50) { Send-Json $ctx 400 @{ error = 'at most 50 personal actions' } $origin; continue }
+            $problem = $null
+            $seen = @{}
+            foreach ($a in $incoming) {
+                $why = Test-BridgeActionDefinition -Action $a
+                if (-not $why -and $seen.ContainsKey([string]$a.id)) { $why = 'duplicate id' }
+                if (-not $why -and (Resolve-BridgeAction -Id ([string]$a.id) -Config $config)) { $why = 'id already used by a team action' }
+                if ($why) { $problem = "$($a.id): $why"; break }
+                $seen[[string]$a.id] = $true
+            }
+            if ($problem) { Send-Json $ctx 400 @{ error = $problem } $origin; continue }
+            $clean = @($incoming | ForEach-Object { [ordered]@{ id = [string]$_.id; label = ([string]$_.label).Trim(); prompt = [string]$_.prompt } })
+            [IO.File]::WriteAllText($personalPath, (ConvertTo-Json @{ actions = $clean } -Depth 5), $utf8)
+            $personal = Read-PersonalActions
+            $menu = [pscustomobject]@{ actions = @(Merge-BridgeActions -Shared $config.actions -Personal $personal) }
+            Write-BridgeLog "personal actions saved: $($clean.Count)"
+            Send-Json $ctx 200 @{ actions = $clean } $origin
         }
         elseif ($req.HttpMethod -eq 'POST' -and $path -eq '/run') {
             $raw = (New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)).ReadToEnd()
             $body = $raw | ConvertFrom-Json
-            $action = Resolve-BridgeAction -Id ([string]$body.action) -Config $config
+            $action = Resolve-BridgeAction -Id ([string]$body.action) -Config $menu
             if (-not $action) { Send-Json $ctx 404 @{ error = 'unknown action' } $origin; continue }
             $guid = [guid]::Empty
             if (-not [guid]::TryParse([string]$body.recordingId, [ref]$guid)) {

@@ -9,7 +9,9 @@
 export const DEFAULT_BRIDGE_URL = "http://127.0.0.1:47321";
 const STORAGE_KEY = "diariz.claudeBridgeUrl";
 
-export type BridgeAction = { id: string; label: string };
+/// `personal`: this user's own action (kept on the PC, editable here); otherwise a team action from bridge.json.
+export type BridgeAction = { id: string; label: string; personal?: boolean };
+export type PersonalAction = { id: string; label: string; prompt: string };
 export type BridgeHealth = { ok: boolean; version: string; actions: BridgeAction[] };
 export type BridgeJob = { id: string; state: "running" | "done" | "failed"; output: string };
 
@@ -51,4 +53,36 @@ export const claudeBridge = {
       5000,
     ),
   job: (id: string) => call<BridgeJob>(`/jobs/${encodeURIComponent(id)}`, undefined, 5000),
+  personalActions: () => call<{ actions: PersonalAction[] }>("/actions/personal", undefined, 3000),
+  /// Replaces this user's personal actions on the PC (the bridge validates each one and refuses an id a team
+  /// action already uses).
+  savePersonalActions: (actions: PersonalAction[]) =>
+    call<{ actions: PersonalAction[] }>(
+      "/actions/personal",
+      { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actions }) },
+      5000,
+    ),
 };
+
+/// The instruction a personal action built from a skill gives Claude Code: same shape as the team's
+/// "Verbale kickoff" - sources from Diariz, result saved back, no local files, no questions.
+export function promptForSkill(skill: string): string {
+  return (
+    `Usa la skill ${skill.trim()} per la registrazione Diariz con recording_id {recordingId}. ` +
+    "Prendi trascrizione e allegati da Diariz e, quando il documento e' pronto, salvalo in Diariz con " +
+    "save_markdown_attachment. Non produrre file locali e non fare domande: lavori senza nessuno che possa " +
+    "rispondere, quindi tutto cio' che non e' chiaro va scritto nel documento. Alla fine rispondi con una riga " +
+    "sola: il nome dell'allegato salvato."
+  );
+}
+
+/// A menu id from a name: lowercase letters, digits and dashes, as the bridge requires.
+export function actionIdFrom(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+}

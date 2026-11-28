@@ -9,6 +9,18 @@ import type { Release } from "./types";
 /// safety net rather than the trigger; the historical epochs average 16.
 export const RECENT: Release[] = [
   {
+    version: "0.285.0",
+    date: "2026-11-28",
+    pr: 15,
+    fork: true,
+    headline: "Your own actions in the Claude Code menu, added from Preferences",
+    summary:
+      "Besides the team's actions, the Claude Code menu can now hold your own. In Preferences, Integrations, the Claude Code on this PC card lists every action - marked team or personal - and Add a personal action creates one from a name for the menu and the skill to use; the instruction for Claude Code fills itself in and can be changed. Personal actions are kept on your computer, outside Diariz's folder, so updates never touch them, and they cannot take the name of a team action.",
+    added: [
+      "Personal actions in the Claude Code menu, managed from Preferences > Integrations > Claude Code on this PC",
+    ],
+  },
+  {
     version: "0.284.2",
     date: "2026-11-28",
     pr: 14,
