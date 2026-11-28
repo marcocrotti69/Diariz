@@ -340,7 +340,7 @@
   "backupDownloadFailed": "Der Download der Sicherung wurde nicht abgeschlossen. Versuche es erneut.",
   "backupBuildFailed": "Die Sicherung konnte nicht erstellt werden. Prüfe die Serverprotokolle und versuche es erneut.",
   "tagBackfillHeading": "Tags nachtragen",
-  "tagBackfillDescription": "Stellt die Tag-Extraktion für jede Aufnahme in die Warteschlange, die noch nie getaggt wurde (z. B. Aufnahmen aus der Zeit vor der Tag-Wolke oder deren Besitzer kein KI-Modell konfiguriert hatte). Tags erscheinen, sobald die Jobs abgeschlossen sind.",
+  "tagBackfillDescription": "Stellt die Tag-Extraktion für jede Aufnahme in die Warteschlange, die noch nie getaggt wurde (z. B. Aufnahmen aus der Zeit vor der Tag-Wolke oder deren Besitzer kein KI-Modell konfiguriert hatte). Tags erscheinen, sobald die Jobs abgeschlossen sind. Aufnahmen, bei denen die Tag-Extraktion ausgeschaltet war, werden übersprungen.",
   "runTagBackfillNow": "Tags nachtragen",
   "runTagBackfillRunning": "Wird eingereiht...",
   "runTagBackfillConfirm": "Tag-Extraktion für jede Aufnahme ohne Tags in die Warteschlange stellen? Jede Aufnahme wird mit den KI-Modell-Einstellungen ihres Besitzers verarbeitet.",

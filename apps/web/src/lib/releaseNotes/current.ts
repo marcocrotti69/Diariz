@@ -9,6 +9,18 @@ import type { Release } from "./types";
 /// safety net rather than the trigger; the historical epochs average 16.
 export const RECENT: Release[] = [
   {
+    version: "0.280.1",
+    date: "2026-11-28",
+    pr: 8,
+    fork: true,
+    headline: "Recordings with tags or the search index switched off are no longer processed at startup",
+    summary:
+      "A recording made with tags or the search index switched off in its AI steps was tagged and indexed anyway the next time the server started. Two catch-up jobs run at startup to fill in recordings that never had tags or an index, and they did not look at the recording's own choice - so on a slow local model, a recording you had kept to the transcript alone could still cost minutes of work behind your back.\n\nBoth now skip a recording that has that step switched off, and so does the Backfill tags button in Settings, Maintenance. To add tags or the index to such a recording later, use Regenerate AI on it.",
+    fixed: [
+      "The startup tag and embedding catch-up jobs (and the Backfill tags button) processed recordings that had those AI steps switched off",
+    ],
+  },
+  {
     version: "0.280.0",
     date: "2026-11-28",
     pr: 7,

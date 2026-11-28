@@ -340,7 +340,7 @@
   "backupDownloadFailed": "The backup download did not finish. Try again.",
   "backupBuildFailed": "The backup could not be created. Check the server logs and try again.",
   "tagBackfillHeading": "Backfill tags",
-  "tagBackfillDescription": "Queue tag extraction for every recording that has never been tagged (for example, recordings made before the tag cloud existed, or whose owner had no AI model configured). Tags appear as the jobs complete.",
+  "tagBackfillDescription": "Queue tag extraction for every recording that has never been tagged (for example, recordings made before the tag cloud existed, or whose owner had no AI model configured). Tags appear as the jobs complete. Recordings made with tag extraction switched off are skipped.",
   "runTagBackfillNow": "Backfill tags",
   "runTagBackfillRunning": "Queuing...",
   "runTagBackfillConfirm": "Queue tag extraction for every recording without tags? Each recording is processed with its owner's AI model settings.",
