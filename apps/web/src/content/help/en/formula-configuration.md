@@ -121,7 +121,13 @@ word starting the same way, such as `$USERNAMES`, is left alone too.
 
 Tick what the formula is allowed to see. Nothing you do not tick reaches the model.
 
-**Transcript**, **Notes**, **Summary**, **Minutes**, and **Actions**.
+**Transcript**, **Notes**, **Attachments**, **Summary**, **Minutes**, and **Actions**.
+
+**Attachments** gives the model the text of the files attached to the recording - Markdown and text files,
+Word, Excel and PowerPoint documents, PDFs, emails and links - each under its file name. Minutes written
+from the transcript **and** the notes taken during the meeting are one formula with Transcript and
+Attachments ticked. On a long meeting the attachments are kept whole and the transcript is shortened first;
+a very large document never takes more than half of the space. A file that cannot be read is skipped.
 
 Being specific here is worth the effort. A formula that only needs the summary runs faster and cheaper
 than one handed the whole transcript, and it is less likely to wander off into detail you did not want.

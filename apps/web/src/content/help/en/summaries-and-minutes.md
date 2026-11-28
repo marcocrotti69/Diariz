@@ -53,6 +53,10 @@ minutes, the action items, the tags, and the search index used by chat. You choo
 
 A step only runs if its AI model is set up. Skipped a step you now want? Use **Regenerate AI...** below.
 
+The choice sticks: the catch-up jobs Diariz runs when it starts (adding missing tags and search index to
+older recordings), and the **Backfill tags** button in Settings > Maintenance, skip a recording whose tags
+or search step you switched off.
+
 ## The language the AI writes in
 
 Set **Language of AI content** in your profile to have summaries and titles, meeting minutes, action items, tags

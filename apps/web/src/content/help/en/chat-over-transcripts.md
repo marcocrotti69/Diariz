@@ -98,7 +98,7 @@ off it instead, and turns them into text you can quote, search and keep.
 
 Open a capture full size. If your administrator has set up a text-extraction model, the toolbar has two
 extra buttons. One puts the extracted text straight into the chat box, ready to ask about. The other saves
-it as a file on the meeting, listed with your other attachments, where you can rename it, edit it, or feed
+it as a file on the meeting, listed with your other attachments, where you can rename it, edit it, download it, or feed
 it to chat later along with everything else.
 
 Both use the same single read. The result is kept on the capture, so if you extract to chat and then decide

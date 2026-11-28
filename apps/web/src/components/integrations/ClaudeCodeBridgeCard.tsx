@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { claudeBridge, getBridgeUrl, setBridgeUrl, DEFAULT_BRIDGE_URL } from "../../lib/claudeBridge";
 import { CodeIcon } from "../icons";
+import HelpButton from "../HelpButton";
 import SourceCard, { cardBtn } from "../SourceCard";
 
 const TINT = "#c2410c";
@@ -37,6 +38,7 @@ export default function ClaudeCodeBridgeCard() {
       tintDark={TINT_DARK}
       glyph={CodeIcon}
       status={running ? t("claudeBridgeRunning") : undefined}
+      help={<HelpButton topic="claude-code-menu" className="ml-1" />}
     >
       {isPending ? null : running ? (
         <p className="text-xs text-gray-600 dark:text-gray-300">
