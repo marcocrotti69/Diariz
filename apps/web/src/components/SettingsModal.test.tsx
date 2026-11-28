@@ -21,6 +21,8 @@ vi.mock("../lib/api", () => ({
     updatePlatformSettings: vi.fn().mockResolvedValue(undefined),
     runAudioRetention: vi.fn().mockResolvedValue({ deleted: 0 }),
     runTagBackfill: vi.fn().mockResolvedValue({ enqueued: 3 }),
+    // The Maintenance tab asks for the configured log viewer; none here, so its Logs section stays hidden.
+    getLogViewer: vi.fn().mockResolvedValue({ url: null }),
     backupUrl: () => "/api/maintenance/backup?access_token=t",
     restoreBackup: vi.fn().mockResolvedValue(undefined),
     listAllWorkflowSignals: vi.fn().mockResolvedValue([]),
