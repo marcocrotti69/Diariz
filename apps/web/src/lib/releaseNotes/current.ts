@@ -9,6 +9,18 @@ import type { Release } from "./types";
 /// safety net rather than the trigger; the historical epochs average 16.
 export const RECENT: Release[] = [
   {
+    version: "0.285.2",
+    date: "2026-11-28",
+    pr: 19,
+    fork: true,
+    headline: "Markdown attachments keep the whole name, even with a date in it",
+    summary:
+      "A Markdown attachment whose name contained a slash lost everything before the last one: minutes named after a recording such as Mic 28/11/2026, 18:52:06 were saved as 2026, 18:52:06.md. The Claude Code minutes action hit this on every microphone recording and then saved a second copy with a corrected name, leaving two attachments. Slashes and backslashes in a Markdown attachment's name now become hyphens, so the name is kept whole and still cannot pose as a folder path. Uploaded files are unchanged.",
+    fixed: [
+      "A Markdown attachment named with a date such as 28/11/2026 was cut down to the part after the last slash, and Claude Code minutes were saved twice",
+    ],
+  },
+  {
     version: "0.285.1",
     date: "2026-11-28",
     pr: 17,

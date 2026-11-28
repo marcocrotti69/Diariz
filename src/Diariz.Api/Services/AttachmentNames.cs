@@ -22,11 +22,15 @@ public static class AttachmentNames
         return cut >= 0 ? name[(cut + 1)..] : name;
     }
 
-    /// <summary>A safe display name for a Markdown attachment: strip any path, default to "note", ensure it
-    /// ends in <c>.md</c>.</summary>
+    /// <summary>A safe display name for a Markdown attachment: replace any <c>/</c> or <c>\</c> with <c>-</c>,
+    /// default to "note", ensure it ends in <c>.md</c>.
+    /// Unlike an uploaded file's name, this one is a title the user or an MCP client typed - often a recording's
+    /// default name with a date in it ("Mic 28/11/2026, 18:52:06") - so cutting at the last separator, as
+    /// <see cref="StripPath"/> does, threw away most of it. Replacing the separators is just as safe: the result
+    /// cannot pose as a path either, and the blob key never derives from the name anyway.</summary>
     public static string Markdown(string? name)
     {
-        var trimmed = Safe(StripPath(name ?? ""));
+        var trimmed = Safe((name ?? "").Replace('/', '-').Replace('\\', '-'));
         if (trimmed.Length == 0) trimmed = "note";
         return trimmed.EndsWith(".md", StringComparison.OrdinalIgnoreCase) ? trimmed : trimmed + ".md";
     }

@@ -91,8 +91,10 @@ public class AttachmentsControllerTests
     }
 
     [Fact]
-    public async Task AddMarkdown_StripsSmuggledDirectoryPath_FromName()
+    public async Task AddMarkdown_NeutralisesSmuggledDirectoryPath_InName()
     {
+        // A typed Markdown name is a title, not a file name, so its separators are replaced rather than cut at:
+        // the result can no longer pose as a path, and nothing the user wrote is lost.
         using var db = TestDb.Create();
         var userId = Guid.NewGuid();
         var rec = await Seed(db, userId);
@@ -100,11 +102,26 @@ public class AttachmentsControllerTests
 
         var win = Assert.IsType<AttachmentDto>(
             (await c.AddMarkdown(rec.Id, new AddMarkdownAttachmentRequest(@"..\..\secret", "x"))).Value);
-        Assert.Equal("secret.md", win.Name);
+        Assert.Equal("..-..-secret.md", win.Name);
 
         var nix = Assert.IsType<AttachmentDto>(
             (await c.AddMarkdown(rec.Id, new AddMarkdownAttachmentRequest("../../secret2", "x"))).Value);
-        Assert.Equal("secret2.md", nix.Name);
+        Assert.Equal("..-..-secret2.md", nix.Name);
+        Assert.DoesNotContain('/', nix.Name);
+        Assert.DoesNotContain('\\', win.Name);
+    }
+
+    [Fact]
+    public async Task AddMarkdown_KeepsADatedName_WithHyphensForTheSlashes()
+    {
+        using var db = TestDb.Create();
+        var userId = Guid.NewGuid();
+        var rec = await Seed(db, userId);
+        var c = Build(db, userId);
+
+        var dto = Assert.IsType<AttachmentDto>(
+            (await c.AddMarkdown(rec.Id, new AddMarkdownAttachmentRequest("Notes 28/11/2026", "x"))).Value);
+        Assert.Equal("Notes 28-11-2026.md", dto.Name);
     }
 
     [Fact]
