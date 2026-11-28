@@ -55,6 +55,23 @@ describe("AttachmentsManager", () => {
     expect(open).toHaveBeenCalledWith("/api/recordings/rec1/attachments/a1/content?access_token=t", "_blank", "noopener");
   });
 
+  // A Markdown attachment's row button edits it in place, so before this there was no way to get the .md file
+  // itself (e.g. minutes Claude Code saved on the recording). Every file attachment can now be downloaded.
+  it("offers a Download link with the file's name for a Markdown attachment", () => {
+    const md = file({ id: "m1", name: "Verbale kickoff.md", contentType: "text/markdown" });
+    render(<AttachmentsManager recordingId="rec1" attachments={[md]} onChange={vi.fn()} />);
+    const link = screen.getByRole("link", { name: /download/i });
+    expect(link.getAttribute("href")).toBe("/api/recordings/rec1/attachments/m1/content?access_token=t");
+    expect(link.getAttribute("download")).toBe("Verbale kickoff.md");
+    expect(screen.getByRole("button", { name: /^edit$/i })).toBeTruthy();
+  });
+
+  it("offers no Download link for a URL attachment", () => {
+    const u = file({ id: "u1", kind: "Url", name: "Spec", url: "https://x.test", contentType: null, sizeBytes: 0 });
+    render(<AttachmentsManager recordingId="rec1" attachments={[u]} onChange={vi.fn()} />);
+    expect(screen.queryByRole("link", { name: /download/i })).toBeNull();
+  });
+
   it("shows an empty state when there are no attachments", () => {
     render(<AttachmentsManager recordingId="rec1" attachments={[]} onChange={vi.fn()} />);
     expect(screen.getByText(/no attachments/i)).toBeTruthy();

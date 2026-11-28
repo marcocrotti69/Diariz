@@ -381,6 +381,7 @@
   "openAttachmentMenu": "Ouvrir une pièce jointe",
   "openAttachment": "Ouvrir",
   "editAttachment": "Modifier",
+  "downloadAttachment": "Télécharger",
   "attachmentLoadFailed": "Impossible de charger cette pièce jointe.",
   "folderOwnAttachmentsHeading": "Pièces jointes de ce dossier",
   "folderTranscriptAttachmentsHeading": "Depuis les transcriptions de ce dossier",

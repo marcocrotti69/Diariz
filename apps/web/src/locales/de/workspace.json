@@ -381,6 +381,7 @@
   "openAttachmentMenu": "Anhang öffnen",
   "openAttachment": "Öffnen",
   "editAttachment": "Bearbeiten",
+  "downloadAttachment": "Herunterladen",
   "attachmentLoadFailed": "Dieser Anhang konnte nicht geladen werden.",
   "folderOwnAttachmentsHeading": "Anhänge zu diesem Ordner",
   "folderTranscriptAttachmentsHeading": "Aus den Transkripten dieses Ordners",

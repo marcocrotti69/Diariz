@@ -381,6 +381,7 @@
   "openAttachmentMenu": "Open an attachment",
   "openAttachment": "Open",
   "editAttachment": "Edit",
+  "downloadAttachment": "Download",
   "attachmentLoadFailed": "Could not load this attachment.",
   "folderOwnAttachmentsHeading": "Attachments to this folder",
   "folderTranscriptAttachmentsHeading": "From this folder's transcripts",
