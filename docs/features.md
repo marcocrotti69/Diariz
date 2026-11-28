@@ -1221,6 +1221,8 @@ deletion). A **Run now** button runs the same pass on demand. Off by default.
 viewer configured for the deployment with `Logs__ViewerUrl` - for example Dozzle, which shows every container's log
 live, with search and side-by-side views. Diariz only links to it (`GET /api/platform/log-viewer`), so the API needs no
 access to Docker; with no viewer configured, or an address that is not absolute http(s), the section is hidden.
+The optional `deploy/docker-compose.logs.yml` overlay runs Dozzle host-only and sets the address
+([guide](Local_LLM_and_Log_Viewer.md)).
 - **Backup & restore** (Platform Administrator, Settings → Maintenance): download the whole platform —
 the Postgres database (`pg_dump`) plus every stored file — as one transferable archive, and restore from
 one. Both report progress while they run: the panel shows the archive being built (the stage it is on, how

@@ -9,6 +9,19 @@ import type { Release } from "./types";
 /// safety net rather than the trigger; the historical epochs average 16.
 export const RECENT: Release[] = [
   {
+    version: "0.281.0",
+    date: "2026-11-28",
+    pr: 9,
+    fork: true,
+    headline: "Optional local AI (Ollama) and log viewer, ready to switch on",
+    summary:
+      "A new installation can now run its own AI and its own log viewer straight from the repository. Two optional add-ons sit next to the main Docker Compose file: one runs Ollama on the server's processor and downloads the models on first start, so summaries, minutes, actions, tags and search need no external AI service and cost nothing per use; the other runs a log viewer, reachable only from the server itself, that the Logs link in Settings, Maintenance opens.\n\nEach is switched on with one line in the deployment's settings file, and an installation that uses an external AI service is unaffected. The guide is docs/Local_LLM_and_Log_Viewer.md.",
+    added: [
+      "deploy/docker-compose.ollama.yml: Ollama on the CPU, with the models downloaded on first start",
+      "deploy/docker-compose.logs.yml: Dozzle log viewer on 127.0.0.1:8082, linked from Settings > Maintenance > Logs",
+    ],
+  },
+  {
     version: "0.280.1",
     date: "2026-11-28",
     pr: 8,

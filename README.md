@@ -83,10 +83,12 @@ See **[docs/features.md](docs/features.md)** for the full prose description of e
 | Web UI | React + TypeScript + Vite + Tailwind | [apps/web](apps/web) |
 | Desktop app | Electron thin shell — Windows system-tray + **macOS (beta) menu-bar** (first-run server config, mic + system audio, tray recording; auto-update on Windows, manual update check on macOS) | [apps/desktop](apps/desktop) |
 | Orchestration | docker-compose (postgres/pgvector, redis, SeaweedFS S3) | [deploy](deploy) |
+| Local LLM and log viewer (optional) | Ollama on the CPU for summaries, minutes, tags and search (models downloaded on first start), and Dozzle for every service's log, host-only, linked from Settings → Maintenance. Opt-in compose overlays | [ollama](deploy/docker-compose.ollama.yml), [logs](deploy/docker-compose.logs.yml), [guide](docs/Local_LLM_and_Log_Viewer.md) |
 | Observability (optional) | Self-hosted [GlitchTip](https://glitchtip.com/): error tracking + transaction timings for the worker, API and SPA, each behind a scrubber that redacts credentials and meeting content. Opt-in compose overlay with its own Postgres and S3 bucket; entirely inert unless a DSN is set | [overlay](deploy/docker-compose.observability.yml), [deployment runbook](docs/GlitchTip_Deployment.md) |
 
 Summaries and chat use any OpenAI-compatible LLM endpoint you configure (OpenAI, or a local server such
-as Ollama / LM Studio / vLLM) — see the Settings modal and `deploy/.env.example`. The API also hosts an
+as Ollama / LM Studio / vLLM) — see the Settings modal and `deploy/.env.example`. To run Ollama inside the
+stack instead, switch on the optional [Ollama overlay](docs/Local_LLM_and_Log_Viewer.md). The API also hosts an
 in-process **MCP server** at `/mcp` (Streamable HTTP) so **Claude** can connect to a user's own transcripts
 using the same built-in tools — authenticated with either a personal access token (Desktop/Code) or an
 **OAuth 2.1 sign-in** (the claude.ai web connector; the API is also a spec-compliant OAuth authorization server,
