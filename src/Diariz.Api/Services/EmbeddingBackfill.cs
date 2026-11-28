@@ -10,7 +10,8 @@ namespace Diariz.Api.Services;
 /// <summary>One-time backfill that enqueues an embedding job for every recording whose latest transcription
 /// has no chunks yet, so an existing library gets indexed once an embeddings endpoint is configured.
 /// Idempotent: a recording that already has chunks is skipped, and jobs re-run harmlessly (the processor
-/// replaces chunks wholesale).</summary>
+/// replaces chunks wholesale). Recordings that opted out of embeddings
+/// (<see cref="Domain.Entities.Recording.AutoGenerateEmbeddings"/>) are skipped.</summary>
 public static class EmbeddingBackfill
 {
     public static async Task<int> RunAsync(
@@ -25,7 +26,9 @@ public static class EmbeddingBackfill
         var pending = await (
             from t in db.Transcriptions
             join m in maxByRec on new { t.RecordingId, t.Version } equals new { m.RecordingId, m.Version }
-            where !db.TranscriptChunks.Any(c => c.TranscriptionId == t.Id)
+            join r in db.Recordings on t.RecordingId equals r.Id
+            // A recording created with the search index switched off is not indexed behind its owner's back.
+            where r.AutoGenerateEmbeddings && !db.TranscriptChunks.Any(c => c.TranscriptionId == t.Id)
             select new { t.RecordingId, TranscriptionId = t.Id }).ToListAsync(ct);
 
         foreach (var p in pending)

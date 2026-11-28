@@ -13,7 +13,8 @@ namespace Diariz.Api.Services;
 /// (<c>TagsExtractedAt == null</c>), targeting each recording's latest transcription, so a pre-feature
 /// library gets its tag cloud. Idempotent: the processor sets the marker even on a zero-tag result, so an
 /// already-processed recording is never re-enqueued; only owners without an LLM stay pending (their marker
-/// stays null) and are picked up by a later run. Mirrors <see cref="EmbeddingBackfill"/>.</summary>
+/// stays null) and are picked up by a later run. Recordings that opted out of tags
+/// (<see cref="Domain.Entities.Recording.AutoExtractTags"/>) are skipped. Mirrors <see cref="EmbeddingBackfill"/>.</summary>
 public static class TagBackfill
 {
     public static async Task<int> RunAsync(
@@ -29,7 +30,9 @@ public static class TagBackfill
             from t in db.Transcriptions
             join m in maxByRec on new { t.RecordingId, t.Version } equals new { m.RecordingId, m.Version }
             join r in db.Recordings on t.RecordingId equals r.Id
-            where r.TagsExtractedAt == null
+            // A recording created with tag extraction switched off stays untagged until its owner asks
+            // (Regenerate AI): this run must not do behind their back what they declined.
+            where r.TagsExtractedAt == null && r.AutoExtractTags
             select new { t.RecordingId, TranscriptionId = t.Id }).ToListAsync(ct);
 
         foreach (var p in pending)

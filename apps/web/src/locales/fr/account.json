@@ -340,7 +340,7 @@
   "backupDownloadFailed": "Le téléchargement de la sauvegarde ne s'est pas terminé. Réessayez.",
   "backupBuildFailed": "Impossible de créer la sauvegarde. Consultez les journaux du serveur et réessayez.",
   "tagBackfillHeading": "Compléter les tags",
-  "tagBackfillDescription": "Met en file d'attente l'extraction de tags pour chaque enregistrement jamais tagué (par exemple, les enregistrements antérieurs au nuage de tags ou dont le propriétaire n'avait pas de modèle d'IA configuré). Les tags apparaissent au fur et à mesure que les tâches se terminent.",
+  "tagBackfillDescription": "Met en file d'attente l'extraction de tags pour chaque enregistrement jamais tagué (par exemple, les enregistrements antérieurs au nuage de tags ou dont le propriétaire n'avait pas de modèle d'IA configuré). Les tags apparaissent au fur et à mesure que les tâches se terminent. Les enregistrements créés avec l'extraction des tags désactivée sont ignorés.",
   "runTagBackfillNow": "Compléter les tags",
   "runTagBackfillRunning": "Mise en file d'attente...",
   "runTagBackfillConfirm": "Mettre en file d'attente l'extraction de tags pour chaque enregistrement sans tags ? Chaque enregistrement est traité avec les réglages du modèle d'IA de son propriétaire.",

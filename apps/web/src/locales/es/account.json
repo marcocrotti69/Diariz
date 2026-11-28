@@ -340,7 +340,7 @@
   "backupDownloadFailed": "La descarga de la copia de seguridad no terminó. Inténtalo de nuevo.",
   "backupBuildFailed": "No se pudo crear la copia de seguridad. Revisa los registros del servidor e inténtalo de nuevo.",
   "tagBackfillHeading": "Rellenar etiquetas",
-  "tagBackfillDescription": "Pone en cola la extracción de etiquetas para cada grabación que nunca fue etiquetada (por ejemplo, grabaciones anteriores a la nube de etiquetas o cuyo propietario no tenía un modelo de IA configurado). Las etiquetas aparecen a medida que se completan los trabajos.",
+  "tagBackfillDescription": "Pone en cola la extracción de etiquetas para cada grabación que nunca fue etiquetada (por ejemplo, grabaciones anteriores a la nube de etiquetas o cuyo propietario no tenía un modelo de IA configurado). Las etiquetas aparecen a medida que se completan los trabajos. Se omiten las grabaciones creadas con la extracción de etiquetas desactivada.",
   "runTagBackfillNow": "Rellenar etiquetas",
   "runTagBackfillRunning": "Poniendo en cola...",
   "runTagBackfillConfirm": "¿Poner en cola la extracción de etiquetas para cada grabación sin etiquetas? Cada grabación se procesa con la configuración del modelo de IA de su propietario.",

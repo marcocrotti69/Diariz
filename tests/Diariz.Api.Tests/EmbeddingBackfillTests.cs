@@ -56,6 +56,25 @@ public class EmbeddingBackfillTests
         Assert.Equal(0, count);
         Assert.Empty(queue.EmbeddingEnqueued);
     }
+    /// <summary>Same rule for the search index: a recording created with embeddings switched off
+    /// (Recording.AutoGenerateEmbeddings) is not indexed behind its owner's back at the next startup.</summary>
+    [Fact]
+    public async Task Run_SkipsRecordings_ThatOptedOutOfEmbeddings()
+    {
+        using var db = TestDb.Create();
+        var optedOut = new Recording { Id = Guid.NewGuid(), UserId = Guid.NewGuid(), BlobKey = "k", AutoGenerateEmbeddings = false };
+        var wanted = new Recording { Id = Guid.NewGuid(), UserId = Guid.NewGuid(), BlobKey = "k" };
+        db.Recordings.AddRange(optedOut, wanted);
+        AddTranscription(db, optedOut.Id, version: 1);
+        AddTranscription(db, wanted.Id, version: 1);
+        await db.SaveChangesAsync();
+        var queue = new FakeJobQueue();
+
+        var count = await EmbeddingBackfill.RunAsync(db, queue, NullLogger.Instance);
+
+        Assert.Equal(1, count);
+        Assert.Equal(wanted.Id, Assert.Single(queue.EmbeddingEnqueued).RecordingId);
+    }
 }
 
 /// <summary>When the startup backfill runs at all. It used to look only at the server's env endpoints, so an
@@ -102,4 +121,5 @@ public class EmbeddingBackfillServiceTests
 
         Assert.Empty(queue.EmbeddingEnqueued);
     }
+
 }
