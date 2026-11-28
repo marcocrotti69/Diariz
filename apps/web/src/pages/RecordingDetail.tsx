@@ -70,6 +70,7 @@ import { selectedMeetingType } from "../lib/meetingTypes";
 import type { SegmentDto, FormulaResult } from "../lib/types";
 import RetranscribeModal from "../components/detail/RetranscribeModal";
 import RegenerateAiModal, { type AiSelection } from "../components/detail/RegenerateAiModal";
+import ClaudeCodeMenu from "../components/ClaudeCodeMenu";
 import SegmentEditModal from "../components/detail/SegmentEditModal";
 import RecordingNameForm from "../components/detail/RecordingNameForm";
 import SpeakerRow from "../components/detail/SpeakerRow";
@@ -1727,7 +1728,12 @@ export default function RecordingDetail() {
         />
       )}
       {isOwner && hasTranscript && (
-        <div className="flex justify-end">
+        <div className="flex items-start justify-end gap-2">
+          {/* Runs an action (e.g. minutes) on this PC's Claude Code via the local bridge; absent without it. */}
+          <ClaudeCodeMenu
+            recordingId={id}
+            onSaved={() => qc.invalidateQueries({ queryKey: ["attachments", id] })}
+          />
           <button
             type="button"
             onClick={() => setRegenerateAiOpen(true)}

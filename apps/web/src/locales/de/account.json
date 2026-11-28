@@ -735,5 +735,12 @@
   "aiOutputLanguageHint": "Die Sprache, in der Zusammenfassungen und Titel, Besprechungsprotokolle, Aktionspunkte, Tags und Formeln geschrieben werden, unabhängig von der gesprochenen Sprache. Chat, Übersetzungen und Screenshot-Text sind nicht betroffen.",
   "logViewerHeading": "Protokolle",
   "logViewerDescription": "Die Protokolle aller Dienste (API, Worker, Web, Datenbank...), live und durchsuchbar, im Protokoll-Viewer neben Diariz. Lassen Sie ihn offen, wenn Sie etwas starten, um zu sehen, was passiert und ob es fehlschlägt.",
-  "logViewerOpen": "Protokoll-Viewer öffnen"
+  "logViewerOpen": "Protokoll-Viewer öffnen",
+  "claudeBridgeName": "Claude Code auf diesem PC",
+  "claudeBridgeMeta": "Aktionen wie Protokolle mit Ihrem eigenen Claude Code ausführen, über das Claude-Code-Menü einer Aufnahme",
+  "claudeBridgeRunning": "Läuft auf diesem PC",
+  "claudeBridgeActions": "Aktionen: {{actions}}",
+  "claudeBridgeNotRunning": "Läuft nicht auf diesem PC. Zum Einrichten, mit installiertem und per MCP mit Diariz verbundenem Claude Code, ausführen:",
+  "claudeBridgeUrl": "Bridge-Adresse",
+  "claudeBridgeCheck": "Prüfen"
 }

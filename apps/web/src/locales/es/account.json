@@ -735,5 +735,12 @@
   "aiOutputLanguageHint": "El idioma en que se escriben los resúmenes y títulos, las actas, las acciones, las etiquetas y las fórmulas, sea cual sea el idioma hablado. No afecta al chat, a las traducciones ni al texto de las capturas.",
   "logViewerHeading": "Registros",
   "logViewerDescription": "El registro de cada servicio (API, worker, web, base de datos...), en directo y con búsqueda, en el visor de registros que funciona junto a Diariz. Déjalo abierto mientras lanzas algo para ver qué ocurre y si falla.",
-  "logViewerOpen": "Abrir el visor de registros"
+  "logViewerOpen": "Abrir el visor de registros",
+  "claudeBridgeName": "Claude Code en este PC",
+  "claudeBridgeMeta": "Ejecuta acciones como actas de reunión con tu propio Claude Code, desde el menú Claude Code de una grabación",
+  "claudeBridgeRunning": "En marcha en este PC",
+  "claudeBridgeActions": "Acciones: {{actions}}",
+  "claudeBridgeNotRunning": "No está en marcha en este PC. Para configurarlo, con Claude Code instalado y conectado a Diariz por MCP, ejecuta",
+  "claudeBridgeUrl": "Dirección del puente",
+  "claudeBridgeCheck": "Comprobar"
 }

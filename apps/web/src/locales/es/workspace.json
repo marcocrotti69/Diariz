@@ -820,5 +820,10 @@
   "aiOptionsActions": "Extraer acciones",
   "aiOptionsTags": "Extraer etiquetas",
   "aiOptionsEmbeddings": "Generar embeddings (RAG)",
-  "aiOptionsLockedHint": "Parte de tus valores predeterminados de Ajustes. Se aplica a la próxima grabación y a los archivos subidos aquí, y no se puede cambiar durante la grabación."
+  "aiOptionsLockedHint": "Parte de tus valores predeterminados de Ajustes. Se aplica a la próxima grabación y a los archivos subidos aquí, y no se puede cambiar durante la grabación.",
+  "claudeCodeButton": "Claude Code",
+  "claudeCodeRunning": "Claude Code: {{action}}...",
+  "claudeCodeDone": "{{action}}: guardado en los adjuntos.",
+  "claudeCodeFailed": "{{action}} no se completó.",
+  "claudeCodeStartFailed": "No se pudo iniciar Claude Code en este PC: ¿está en marcha el puente?"
 }
