@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import McpCard from "./McpCard";
 import ApiCard from "./ApiCard";
 import AutomationsCard from "./AutomationsCard";
+import ClaudeCodeBridgeCard from "./ClaudeCodeBridgeCard";
 
 /// The Preferences "Integrations" tab: every way other software reaches Diariz, and every way Diariz
 /// reaches out. It replaces three separate nav entries - Claude Access, Developers and Automations -
@@ -24,6 +25,7 @@ export default function IntegrationsSection() {
       </div>
       <div className="flex flex-col gap-3">
         <McpCard />
+        <ClaudeCodeBridgeCard />
         <ApiCard />
         <AutomationsCard />
       </div>

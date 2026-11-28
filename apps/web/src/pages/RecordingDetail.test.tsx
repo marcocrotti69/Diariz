@@ -13,6 +13,8 @@ function StatusProbe() {
   return <div data-testid="status">{status?.text ?? ""}</div>;
 }
 
+// The Claude Code menu talks to a bridge on the PC; keep these page tests off the network.
+vi.mock("../components/ClaudeCodeMenu", () => ({ default: () => null }));
 vi.mock("../lib/signalr", () => ({
   createHub: () => ({ start: () => Promise.resolve(), stop: () => Promise.resolve(), on: () => {} }),
 }));

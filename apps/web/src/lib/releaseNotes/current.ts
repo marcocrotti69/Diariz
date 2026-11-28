@@ -9,6 +9,20 @@ import type { Release } from "./types";
 /// safety net rather than the trigger; the historical epochs average 16.
 export const RECENT: Release[] = [
   {
+    version: "0.284.0",
+    date: "2026-11-28",
+    pr: 12,
+    fork: true,
+    headline: "A Claude Code menu on each recording: minutes written by the Claude Code on your computer",
+    summary:
+      "A recording now has a **Claude Code** menu, next to Regenerate AI, that runs an action on the Claude Code installed on your own computer - to start with, the kickoff minutes: Claude Code reads the transcript and the notes attached to the meeting, writes the minutes and saves them on the recording as a Markdown attachment, ready to download. The menu shows that it is working and refreshes the attachments when it is done.\n\nIt needs a small bridge on each computer, installed once with a script in tools/claude-bridge: it starts with Windows, listens only on the computer itself and accepts requests only from your Diariz page. The actions in the menu are configured in the bridge, so more can be added without a new release. Preferences, Integrations shows whether the bridge is running on the computer you are using. It runs on your Claude subscription: no API key, no per-use cost.",
+    added: [
+      "Claude Code menu on a recording, running the actions of the local bridge (default: kickoff minutes)",
+      "tools/claude-bridge: the per-computer bridge and its installer",
+      "Preferences > Integrations > Claude Code on this PC",
+    ],
+  },
+  {
     version: "0.283.0",
     date: "2026-11-28",
     pr: 11,

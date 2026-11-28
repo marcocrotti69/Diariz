@@ -1,0 +1,22 @@
+{
+  "port": 47321,
+  "allowedOrigins": ["http://localhost:8081", "http://127.0.0.1:8081"],
+  "timeoutMinutes": 30,
+  "allowedTools": [
+    "mcp__diariz__list_recordings",
+    "mcp__diariz__get_recording_details",
+    "mcp__diariz__get_transcript",
+    "mcp__diariz__get_attachments",
+    "mcp__diariz__get_recording_summary",
+    "mcp__diariz__get_meeting_minutes",
+    "mcp__diariz__save_markdown_attachment",
+    "Skill"
+  ],
+  "actions": [
+    {
+      "id": "verbale-kickoff",
+      "label": "Verbale kickoff",
+      "prompt": "Usa la skill verbale-kickoff per la registrazione Diariz con recording_id {recordingId}. Prendi trascrizione e allegati da Diariz e, quando il verbale e' pronto, salvalo in Diariz con save_markdown_attachment. Non produrre file locali e non fare domande: lavori senza nessuno che possa rispondere, quindi tutto cio' che non e' chiaro va tra le questioni aperte del verbale. Alla fine rispondi con una riga sola: il nome dell'allegato salvato."
+    }
+  ]
+}

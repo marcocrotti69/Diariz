@@ -735,5 +735,12 @@
   "aiOutputLanguageHint": "The language summaries and titles, meeting minutes, action items, tags and formulas are written in, whatever language was spoken. Chat, translations and screenshot text are not affected.",
   "logViewerHeading": "Logs",
   "logViewerDescription": "Every service's log (API, worker, web, database...), live and searchable, in the log viewer that runs beside Diariz. Keep it open while you start something to see what happens and whether it fails.",
-  "logViewerOpen": "Open the log viewer"
+  "logViewerOpen": "Open the log viewer",
+  "claudeBridgeName": "Claude Code on this PC",
+  "claudeBridgeMeta": "Run actions such as meeting minutes on your own Claude Code, from a recording's Claude Code menu",
+  "claudeBridgeRunning": "Running on this PC",
+  "claudeBridgeActions": "Actions: {{actions}}",
+  "claudeBridgeNotRunning": "Not running on this PC. To set it up, with Claude Code installed and connected to Diariz over MCP, run",
+  "claudeBridgeUrl": "Bridge address",
+  "claudeBridgeCheck": "Check"
 }

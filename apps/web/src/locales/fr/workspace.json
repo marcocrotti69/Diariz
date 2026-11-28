@@ -820,5 +820,10 @@
   "aiOptionsActions": "Extraire les actions",
   "aiOptionsTags": "Extraire les tags",
   "aiOptionsEmbeddings": "Générer les embeddings (RAG)",
-  "aiOptionsLockedHint": "Part de vos valeurs par défaut des Paramètres. S'applique au prochain enregistrement et aux fichiers importés ici, et ne peut pas être modifié pendant l'enregistrement."
+  "aiOptionsLockedHint": "Part de vos valeurs par défaut des Paramètres. S'applique au prochain enregistrement et aux fichiers importés ici, et ne peut pas être modifié pendant l'enregistrement.",
+  "claudeCodeButton": "Claude Code",
+  "claudeCodeRunning": "Claude Code : {{action}}...",
+  "claudeCodeDone": "{{action}} : enregistré dans les pièces jointes.",
+  "claudeCodeFailed": "{{action}} n'a pas abouti.",
+  "claudeCodeStartFailed": "Impossible de lancer Claude Code sur ce PC : le pont est-il démarré ?"
 }

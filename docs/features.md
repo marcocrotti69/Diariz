@@ -795,6 +795,12 @@ your own recordings, and both **tokens and web connections are revocable** any t
 section. A Platform Administrator can turn the whole surface off from Settings → Integration (the **Claude/MCP**
 toggle, on by default so it never breaks an already-connected client); when it is off, the `/mcp` endpoint and
 any `dz_mcp_` token stop authenticating.
+  **A Claude Code menu on the recording.** With the small bridge from `tools/claude-bridge` installed on a computer
+  ([guide](Claude_Code_Bridge.md)), a recording's **Claude Code** menu - next to *Regenerate AI* - runs one of the
+  actions configured in that bridge (default **Verbale kickoff**) on the computer's own Claude Code: it reads the
+  transcript and attachments over MCP and saves the result as a Markdown attachment, and the menu shows progress
+  and refreshes the attachments when it is done (or shows Claude Code's message if it fails). The menu appears only
+  where the bridge answers; Preferences > Integrations > *Claude Code on this PC* says whether it does.
   **Minutes from your own Claude Code.** Two tools let a local Claude Code (on the user's own subscription, no
   API key in Diariz) write meeting minutes from the transcript **plus the notes attached to the meeting** and
   hand the result back: `get_attachments` returns the text of every attachment on a recording (notes,

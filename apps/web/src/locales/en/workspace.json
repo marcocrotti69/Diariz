@@ -820,5 +820,10 @@
   "aiOptionsActions": "Extract action items",
   "aiOptionsTags": "Extract tags",
   "aiOptionsEmbeddings": "Generate embeddings (RAG)",
-  "aiOptionsLockedHint": "Starts from your defaults in Settings. Applies to the next recording and to files uploaded here, and cannot be changed while recording."
+  "aiOptionsLockedHint": "Starts from your defaults in Settings. Applies to the next recording and to files uploaded here, and cannot be changed while recording.",
+  "claudeCodeButton": "Claude Code",
+  "claudeCodeRunning": "Claude Code: {{action}}...",
+  "claudeCodeDone": "{{action}}: saved in the attachments.",
+  "claudeCodeFailed": "{{action}} did not complete.",
+  "claudeCodeStartFailed": "Could not start Claude Code on this PC: is the bridge running?"
 }

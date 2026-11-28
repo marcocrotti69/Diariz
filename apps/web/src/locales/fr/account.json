@@ -735,5 +735,12 @@
   "aiOutputLanguageHint": "La langue dans laquelle sont rédigés les résumés et titres, les comptes rendus, les actions, les tags et les formules, quelle que soit la langue parlée. Le chat, les traductions et le texte des captures ne sont pas concernés.",
   "logViewerHeading": "Journaux",
   "logViewerDescription": "Le journal de chaque service (API, worker, web, base de données...), en direct et consultable, dans la visionneuse qui tourne à côté de Diariz. Gardez-la ouverte quand vous lancez quelque chose pour voir ce qui se passe et si cela échoue.",
-  "logViewerOpen": "Ouvrir la visionneuse de journaux"
+  "logViewerOpen": "Ouvrir la visionneuse de journaux",
+  "claudeBridgeName": "Claude Code sur ce PC",
+  "claudeBridgeMeta": "Lancez des actions comme un compte rendu avec votre propre Claude Code, depuis le menu Claude Code d'un enregistrement",
+  "claudeBridgeRunning": "Actif sur ce PC",
+  "claudeBridgeActions": "Actions : {{actions}}",
+  "claudeBridgeNotRunning": "Inactif sur ce PC. Pour l'installer, avec Claude Code installé et connecté à Diariz par MCP, lancez",
+  "claudeBridgeUrl": "Adresse du pont",
+  "claudeBridgeCheck": "Vérifier"
 }
