@@ -8,11 +8,11 @@ import { FormulaContextBits, type Formula, type FormulaScope } from "../lib/type
 import FlaskIcon from "./FlaskIcon";
 import HelpButton from "./HelpButton";
 
-// Attachments (FormulaContextBits.Attachments) is intentionally omitted until attachment extraction
-// ships in a later phase - FormulaContextBuilder ignores the flag today, so surfacing it would be a no-op.
+// Attachments: the recording's attached files (PDF, Office, text, email...), read as the chat reads them.
 const CONTEXT_OPTIONS: { bit: number; key: string }[] = [
   { bit: FormulaContextBits.Transcript, key: "contextTranscript" },
   { bit: FormulaContextBits.Notes, key: "contextNotes" },
+  { bit: FormulaContextBits.Attachments, key: "contextAttachments" },
   { bit: FormulaContextBits.Summary, key: "contextSummary" },
   { bit: FormulaContextBits.Minutes, key: "contextMinutes" },
   { bit: FormulaContextBits.Actions, key: "contextActions" },

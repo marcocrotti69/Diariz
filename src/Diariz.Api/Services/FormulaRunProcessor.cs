@@ -22,7 +22,8 @@ public static class FormulaRunProcessor
     public static async Task ProcessAsync(
         DiarizDbContext db, IChatStreamClient chat, ILlmSettingsResolver settings,
         IHubContext<TranscriptionHub> hub, FormulaRunJob job, ILogger logger,
-        IWebhookPublisher webhooks, string publicUrl, CancellationToken ct = default)
+        IWebhookPublisher webhooks, string publicUrl, CancellationToken ct = default,
+        IAttachmentTextResolver? attachments = null)
     {
         var cfg = await settings.ResolveAsync(LlmCallKind.FormulaRun, ct);
         if (!cfg.Enabled)
@@ -62,9 +63,9 @@ public static class FormulaRunProcessor
         {
             string text;
             if (job.RecordingId is { } recordingId)
-                text = await RunOverRecordingAsync(db, chat, cfg, formula, recordingId, userName, ct);
+                text = await RunOverRecordingAsync(db, chat, cfg, formula, recordingId, userName, ct, attachments);
             else if (job.SectionId is { } sectionId)
-                text = await RunOverSectionAsync(db, chat, cfg, formula, sectionId, userName, ct);
+                text = await RunOverSectionAsync(db, chat, cfg, formula, sectionId, userName, ct, attachments);
             else
                 throw new InvalidOperationException("A formula run must target a recording or a folder.");
 
@@ -289,12 +290,16 @@ public static class FormulaRunProcessor
     /// the degenerate template *is* the old behaviour.</summary>
     internal static async Task<string> RunOverRecordingAsync(
         DiarizDbContext db, IChatStreamClient chat, LlmRequestConfig cfg,
-        Formula formula, Guid recordingId, string? userName, CancellationToken ct)
+        Formula formula, Guid recordingId, string? userName, CancellationToken ct,
+        IAttachmentTextResolver? attachments = null)
     {
         // Substituted on the PARSED template, before composing, so prompt blocks and literal blocks agree
         // without either path having to know about tokens.
         var content = PromptTokens.Apply(TemplateContent.Parse(formula.ContentJson), userName);
-        var context = await BuildRecordingContextAsync(db, recordingId, formula.Context, ct: ct);
+        // Sized to the model's own context window (as the folder path already was), not the fixed default:
+        // on a large-context model the fixed 48k characters cut an hour-long meeting in half.
+        var context = await BuildRecordingContextAsync(
+            db, recordingId, formula.Context, cfg.ContextCharBudget, ct, attachments);
         var fields = await BuildFieldResolverAsync(db, content, recordingId, ct);
         return await ComposeAsync(chat, cfg, content, fields, context, ct);
     }
@@ -364,7 +369,8 @@ public static class FormulaRunProcessor
     /// meeting returns its map output directly (no reduce call); zero meetings throw so the run is marked Failed.</summary>
     internal static async Task<string> RunOverSectionAsync(
         DiarizDbContext db, IChatStreamClient chat, LlmRequestConfig cfg,
-        Formula formula, Guid sectionId, string? userName, CancellationToken ct)
+        Formula formula, Guid sectionId, string? userName, CancellationToken ct,
+        IAttachmentTextResolver? attachments = null)
     {
         var section = await db.Sections.FirstOrDefaultAsync(s => s.Id == sectionId, ct);
         if (section is null)
@@ -388,7 +394,7 @@ public static class FormulaRunProcessor
         var items = new List<(string Name, string Output)>();
         foreach (var rec in recordings)
         {
-            var context = await BuildRecordingContextAsync(db, rec.Id, formula.Context, cfg.ContextCharBudget, ct);
+            var context = await BuildRecordingContextAsync(db, rec.Id, formula.Context, cfg.ContextCharBudget, ct, attachments);
             if (context == FormulaContextBuilder.EmptyContextFallback) continue; // skip empty meetings - no map call.
             var fields = await BuildFieldResolverAsync(db, content, rec.Id, ct);
             var output = await ComposeAsync(chat, cfg, content, fields, context, ct);
@@ -416,7 +422,8 @@ public static class FormulaRunProcessor
     /// if the recording is missing or yields nothing.</summary>
     internal static async Task<string> BuildRecordingContextAsync(
         DiarizDbContext db, Guid recordingId, FormulaContext flags,
-        int charBudget = FormulaContextBuilder.DefaultCharBudget, CancellationToken ct = default)
+        int charBudget = FormulaContextBuilder.DefaultCharBudget, CancellationToken ct = default,
+        IAttachmentTextResolver? attachments = null)
     {
         IQueryable<Recording> query = db.Recordings;
 
@@ -441,7 +448,31 @@ public static class FormulaRunProcessor
         var noteLines = flags.HasFlag(FormulaContext.Notes)
             ? await LoadNoteLinesAsync(db, recordingId, ct)
             : [];
-        return FormulaContextBuilder.Build(flags, BuildContextData(rec, noteLines), charBudget);
+        var attached = flags.HasFlag(FormulaContext.Attachments) && attachments is not null
+            ? await LoadAttachmentsAsync(db, attachments, recordingId, ct)
+            : [];
+        return FormulaContextBuilder.Build(
+            flags, BuildContextData(rec, noteLines) with { Attachments = attached }, charBudget);
+    }
+
+    /// <summary>The recording's attachments as text, in their display order, read the same way as the chat's
+    /// "include attachments" (<see cref="IAttachmentTextResolver"/>: files extracted, URLs fetched behind the SSRF
+    /// guards). One that cannot be read - unsupported type, missing blob, unreachable URL - is skipped: it must
+    /// not fail the whole run.</summary>
+    private static async Task<IReadOnlyList<FormulaAttachment>> LoadAttachmentsAsync(
+        DiarizDbContext db, IAttachmentTextResolver resolver, Guid recordingId, CancellationToken ct)
+    {
+        var rows = await db.Attachments
+            .Where(a => a.RecordingId == recordingId)
+            .OrderBy(a => a.Ordinal)
+            .ToListAsync(ct);
+        var list = new List<FormulaAttachment>();
+        foreach (var a in rows)
+        {
+            var text = await resolver.ResolveAsync(new AttachmentRef(a.Kind, a.Name, a.BlobKey, a.ContentType, a.Url), ct);
+            if (text is not null) list.Add(new FormulaAttachment(text.Name, text.Text));
+        }
+        return list;
     }
 
     /// <summary>Streams a single completion (formula prompt as system, context as user) into a string. A

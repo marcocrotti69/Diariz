@@ -9,6 +9,21 @@ import type { Release } from "./types";
 /// safety net rather than the trigger; the historical epochs average 16.
 export const RECENT: Release[] = [
   {
+    version: "0.282.0",
+    date: "2026-11-28",
+    pr: 10,
+    fork: true,
+    headline: "Formulas can read the files attached to a meeting",
+    summary:
+      "Formulas can now read the files attached to a recording. Tick **Attachments** in a formula's context and the notes, Word documents, PDFs, spreadsheets, emails and links attached to the meeting are given to the model together with the transcript, each under its own name - so minutes written from what was said and from the notes taken during the meeting are one formula run.\n\nOn a long meeting the notes are kept whole and the transcript is shortened first, while a very large document never takes more than half of the space. A run over one recording now also uses the model's whole context window instead of a fixed size, so an hour-long meeting is no longer cut in half on a model that can read it all. A file that cannot be read is skipped rather than failing the run.",
+    added: [
+      "Attachments in a formula's context: the recording's attached files are read with the transcript",
+    ],
+    fixed: [
+      "A formula run over one recording used a fixed context size instead of the model's window, cutting long meetings short",
+    ],
+  },
+  {
     version: "0.281.0",
     date: "2026-11-28",
     pr: 9,

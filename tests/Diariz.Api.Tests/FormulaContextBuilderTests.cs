@@ -99,14 +99,71 @@ public class FormulaContextBuilderTests
     }
 
     [Fact]
-    public void Build_AttachmentsFlag_IsANoOp()
+    public void Build_AttachmentsFlag_IncludesEachAttachmentUnderItsName()
     {
-        // Phase 1: attachments extraction isn't implemented. Setting the flag must never fail, and must not
-        // add any section (there is no attachment content in FormulaContextData to draw from yet). With no
-        // other content, the empty-context fallback stands in for a body.
+        var data = FullData() with
+        {
+            Attachments = [new FormulaAttachment("notes.md", "Budget approved: 40k."), new FormulaAttachment("spec.pdf", "Deadline is March.")],
+        };
+
+        var text = FormulaContextBuilder.Build(FormulaContext.Attachments, data);
+
+        Assert.Contains("## Attachment: notes.md", text);
+        Assert.Contains("Budget approved: 40k.", text);
+        Assert.Contains("## Attachment: spec.pdf", text);
+        Assert.Contains("Deadline is March.", text);
+    }
+
+    [Fact]
+    public void Build_WithoutAttachmentsFlag_ExcludesAttachments()
+    {
+        var data = FullData() with { Attachments = [new FormulaAttachment("notes.md", "Budget approved: 40k.")] };
+
+        var text = FormulaContextBuilder.Build(FormulaContext.Transcript, data);
+
+        Assert.DoesNotContain("## Attachment", text);
+        Assert.DoesNotContain("Budget approved", text);
+    }
+
+    [Fact]
+    public void Build_AttachmentsFlag_WithNoAttachments_YieldsFallback()
+    {
+        // A recording with nothing attached: the flag must never fail the run, it just adds nothing.
         var text = FormulaContextBuilder.Build(FormulaContext.Attachments, FullData());
-        Assert.DoesNotContain("## ", text);
         Assert.Equal(FormulaContextBuilder.EmptyContextFallback, text);
+    }
+
+    /// <summary>Notes attached to a meeting are what minutes are written FROM: a long transcript must not push
+    /// them out of the context. Over budget, the transcript side is cut and the attachments are kept.</summary>
+    [Fact]
+    public void Build_OverBudget_TruncatesTheTranscript_AndKeepsTheAttachments()
+    {
+        var longSeg = new SegmentDto(Guid.NewGuid(), "SPEAKER_00", "Alice", 0, 1000, new string('x', 5_000));
+        var data = FullData() with
+        {
+            Segments = [longSeg],
+            Attachments = [new FormulaAttachment("notes.md", "KEEP-ME decision list")],
+        };
+
+        var text = FormulaContextBuilder.Build(FormulaContext.Transcript | FormulaContext.Attachments, data, charBudget: 2_000);
+
+        Assert.Contains("KEEP-ME decision list", text);
+        Assert.Contains("[context truncated]", text);
+        Assert.True(text.Length <= 2_100, $"length {text.Length}");
+    }
+
+    /// <summary>...but attachments cannot take the whole budget either: a huge PDF is capped to half of it, so
+    /// the transcript always keeps room.</summary>
+    [Fact]
+    public void Build_HugeAttachment_IsCappedToHalfTheBudget()
+    {
+        var data = FullData() with { Attachments = [new FormulaAttachment("big.pdf", new string('y', 10_000))] };
+
+        var text = FormulaContextBuilder.Build(FormulaContext.Transcript | FormulaContext.Attachments, data, charBudget: 2_000);
+
+        Assert.Contains("Hello there.", text);
+        Assert.Contains("[attachment truncated]", text);
+        Assert.True(text.Count(c => c == 'y') <= 1_000);
     }
 
     [Fact]
