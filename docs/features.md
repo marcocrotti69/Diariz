@@ -808,7 +808,11 @@ recording's owner). It is substituted **before** the model is asked, which is th
 makes "What role did $USERNAME play in this meeting?" a question one shared formula can answer correctly for
 everyone, rather than a copy per person with a name typed into each. A merge field could not do that, because
 a merge field never reaches the model. The context
-(any mix of transcript, notes, summary, minutes, and action items) is what the formula is allowed to see. Run it
+(any mix of transcript, notes, **attached files**, summary, minutes, and action items) is what the formula is allowed to see.
+Attached files - PDF, Word/Excel/PowerPoint, text and Markdown, emails, fetched links - are read the same way as
+the chat's "include attachments", each under its own heading; one that cannot be read is skipped rather than failing
+the run. They are kept whole where they fit: on a long meeting the transcript is truncated first, and attachments
+take at most half of the model's context budget. A recording run is sized to the model's own context window. Run it
 over a recording to generate a named **Markdown Result** — open it, edit it in the same rich editor as minutes,
 download it as `.md`, or email it to yourself. A formula that is simply one instruction is just a template with
 one block, so nothing has to be more complicated than it needs to be. Formulas come in three scopes: Diariz-provided **starter formulas** seeded on every install

@@ -49,10 +49,13 @@ public class FormulaRunner : IFormulaRunner
     private readonly DiarizDbContext _db;
     private readonly IChatStreamClient _chat;
     private readonly ILlmSettingsResolver _settings;
+    private readonly IAttachmentTextResolver? _attachments;
 
-    public FormulaRunner(DiarizDbContext db, IChatStreamClient chat, ILlmSettingsResolver settings)
+    public FormulaRunner(DiarizDbContext db, IChatStreamClient chat, ILlmSettingsResolver settings,
+        IAttachmentTextResolver? attachments = null)
     {
         _db = db;
+        _attachments = attachments;
         _chat = chat;
         _settings = settings;
     }
@@ -115,7 +118,7 @@ public class FormulaRunner : IFormulaRunner
         // `!ct.IsCancellationRequested` (outer-ct-cancelled = client went away; otherwise = LLM timeout -> 504).
         var userName = await FormulaRunProcessor.TranscriptNameAsync(_db, userId, ct);
         var text = await FormulaRunProcessor.RunOverRecordingAsync(
-            _db, _chat, cfg, formula, recordingId, userName, ct);
+            _db, _chat, cfg, formula, recordingId, userName, ct, _attachments);
 
         // Same rule as the async path: replace this recording's existing result for the formula.
         var result = (await FormulaResultUpsert.ForRecordingAsync(_db, recordingId, formula, userId, automatic: false, ct))!;

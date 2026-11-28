@@ -91,9 +91,10 @@ public class FormulaRunWorker : BackgroundService
                 var chat = scope.ServiceProvider.GetRequiredService<IChatStreamClient>();
                 var resolver = scope.ServiceProvider.GetRequiredService<ILlmSettingsResolver>();
                 var webhooks = scope.ServiceProvider.GetRequiredService<IWebhookPublisher>();
+                var attachments = scope.ServiceProvider.GetService<IAttachmentTextResolver>();
                 using var jobTx = JobTelemetry.Begin("formula-run");
                 await FormulaRunProcessor.ProcessAsync(
-                    ctx, chat, resolver, _hub, job, _log, webhooks, _publicUrl, ct);
+                    ctx, chat, resolver, _hub, job, _log, webhooks, _publicUrl, ct, attachments);
             }
         }
         catch (Exception ex)

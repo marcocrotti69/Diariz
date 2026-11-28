@@ -79,11 +79,25 @@ describe("FormulaEditModal", () => {
     expect(screen.getByLabelText(/^description$/i)).toBeTruthy();
     // A formula is authored as a template, so the block editor is the body.
     expect(screen.getByRole("button", { name: /add section/i })).toBeTruthy();
-    for (const label of [/transcript/i, /notes/i, /summary/i, /minutes/i, /^actions$/i]) {
+    for (const label of [/transcript/i, /notes/i, /attachments/i, /summary/i, /minutes/i, /^actions$/i]) {
       expect(screen.getByLabelText(label)).toBeTruthy();
     }
-    // Attachments is intentionally not surfaced yet (its context flag is a no-op).
-    expect(screen.queryByLabelText(/attachments/i)).toBeNull();
+  });
+
+  // The recording's attached files (notes, PDFs, Word documents) can be part of what a formula reads - e.g.
+  // minutes written from the transcript plus the notes attached to the meeting.
+  it("the Attachments checkbox adds its context bit", async () => {
+    (api.createFormula as ReturnType<typeof vi.fn>).mockResolvedValue({});
+    renderModal();
+    fireEvent.change(screen.getByLabelText(/^name$/i), { target: { value: "Minutes" } });
+    authorTemplate("Minutes", "Write the minutes");
+    fireEvent.click(screen.getByLabelText(/transcript/i)); // bit 1
+    fireEvent.click(screen.getByLabelText(/attachments/i)); // bit 4
+    fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
+
+    await waitFor(() =>
+      expect(api.createFormula).toHaveBeenCalledWith(expect.objectContaining({ context: 5 })),
+    );
   });
 
   // An empty template generates nothing, and a half-built one (a section with no title, a prompt with no text)

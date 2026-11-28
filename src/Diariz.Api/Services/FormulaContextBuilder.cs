@@ -11,7 +11,11 @@ public sealed record FormulaContextData(
     string? Summary,
     string? Minutes,
     IReadOnlyList<string> NoteLines,
-    IReadOnlyList<RecordingActionDto> Actions);
+    IReadOnlyList<RecordingActionDto> Actions,
+    IReadOnlyList<FormulaAttachment>? Attachments = null);
+
+/// <summary>One of the recording's attachments, already turned into text (see <see cref="IAttachmentTextResolver"/>).</summary>
+public sealed record FormulaAttachment(string Name, string Text);
 
 /// <summary>Pure (EF-free) assembly of a Formula's run context: picks the sections named by the formula's
 /// <see cref="FormulaContext"/> flags out of <see cref="FormulaContextData"/>, each under a short Markdown
@@ -55,13 +59,36 @@ public static class FormulaContextBuilder
             if (text.Length > 0) AppendSection(sb, "Actions", text);
         }
 
-        // Attachments: Phase 1 - not implemented. The flag is intentionally a no-op (never fails the run).
-        // TODO Phase: attachments extraction
+        // Attachments (notes, PDFs, Office documents...) are budgeted separately and kept whole where possible:
+        // minutes are written FROM them, so a long transcript must not push them out. They get at most half the
+        // budget, so a huge document cannot push the transcript out either; the other sections share the rest
+        // and are the part truncated.
+        var attachments = flags.HasFlag(FormulaContext.Attachments)
+            ? BuildAttachments(data.Attachments ?? [], charBudget / 2)
+            : "";
 
         var body = sb.ToString().Trim();
-        if (body.Length == 0) return EmptyContextFallback;
-        if (body.Length > charBudget) body = body[..charBudget] + "\n[context truncated]";
-        return body;
+        if (body.Length == 0 && attachments.Length == 0) return EmptyContextFallback;
+        var room = Math.Max(0, charBudget - attachments.Length);
+        if (body.Length > room) body = body[..room] + "\n[context truncated]";
+        return (body + (body.Length > 0 && attachments.Length > 0 ? "\n\n" : "") + attachments).Trim();
+    }
+
+    private const string AttachmentTruncated = "\n[attachment truncated]";
+
+    private static string BuildAttachments(IReadOnlyList<FormulaAttachment> attachments, int budget)
+    {
+        var sb = new StringBuilder();
+        foreach (var a in attachments)
+        {
+            if (string.IsNullOrWhiteSpace(a.Text)) continue;
+            var header = $"## Attachment: {a.Name}\n";
+            var left = budget - sb.Length - header.Length - AttachmentTruncated.Length - 2;
+            if (left <= 0) break;
+            var text = a.Text.Trim();
+            sb.Append(header).Append(text.Length > left ? text[..left] + AttachmentTruncated : text).Append("\n\n");
+        }
+        return sb.ToString().Trim();
     }
 
     private static void AppendSection(StringBuilder sb, string title, string text) =>
