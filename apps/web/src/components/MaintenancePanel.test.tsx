@@ -9,6 +9,7 @@ vi.mock("../lib/api", () => ({
     backupStatus: vi.fn(),
     restoreBackup: vi.fn(),
     runTagBackfill: vi.fn().mockResolvedValue({ enqueued: 0 }),
+    getLogViewer: vi.fn().mockResolvedValue({ url: null }),
   },
   apiErrorMessage: (e: unknown) => String(e),
 }));
@@ -268,5 +269,34 @@ describe("MaintenancePanel restore", () => {
     await waitFor(() => expect(api.restoreBackup).toHaveBeenCalled());
     expect(screen.queryByText(/upgraded its data/i)).toBeNull();
     expect(screen.queryByText(/restart the app/i)).toBeNull();
+  });
+});
+
+describe("MaintenancePanel log viewer", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    (api.backupStatus as Mock).mockResolvedValue(idle);
+  });
+
+  // The services' logs live in an external viewer (Dozzle) configured for the deployment; the panel only links
+  // to it, in a new tab, so a live log can sit beside the app while something runs.
+  it("links to the configured log viewer in a new tab", async () => {
+    (api.getLogViewer as Mock).mockResolvedValue({ url: "http://localhost:8082" });
+
+    render(<MaintenancePanel />);
+
+    const link = await screen.findByRole("link", { name: "Open the log viewer" });
+    expect(link.getAttribute("href")).toBe("http://localhost:8082");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toContain("noopener");
+  });
+
+  it("shows no log section when no viewer is configured", async () => {
+    (api.getLogViewer as Mock).mockResolvedValue({ url: null });
+
+    render(<MaintenancePanel />);
+
+    await waitFor(() => expect(api.getLogViewer).toHaveBeenCalled());
+    expect(screen.queryByRole("link", { name: "Open the log viewer" })).toBeNull();
   });
 });

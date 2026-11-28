@@ -469,3 +469,13 @@ public class LiveCaptureOptions
     // set to 3s while the worker prepended a whole 30s chunk, it put every segment after the first 27s
     // late in the transcript.
 }
+
+/// <summary>An external log viewer for this deployment (e.g. Dozzle), linked from Platform settings >
+/// Maintenance. Deployment configuration, not a platform setting: it only makes sense where such a viewer runs,
+/// so it is set next to it (<c>Logs__ViewerUrl</c>). Empty = no link.</summary>
+public class LogViewerOptions
+{
+    public const string Section = "Logs";
+    /// <summary>Absolute http(s) address of the viewer, e.g. http://localhost:8082.</summary>
+    public string? ViewerUrl { get; set; }
+}

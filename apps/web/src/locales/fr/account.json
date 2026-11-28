@@ -730,5 +730,8 @@
   "processingBody": "Ce qui s'exécute une fois un nouvel enregistrement transcrit, sauf si vous choisissez autrement dans le menu IA de l'enregistreur. S'applique aussi aux enregistrements de l'application de bureau, du calendrier et de l'API. Sans résumé, les nouveaux enregistrements ne sont pas non plus nommés automatiquement. Vous pouvez lancer n'importe quelle étape plus tard avec Régénérer l'IA sur l'enregistrement.",
   "aiOutputLanguage": "Langue du contenu IA",
   "aiOutputLanguageAuto": "Laisser le modèle décider",
-  "aiOutputLanguageHint": "La langue dans laquelle sont rédigés les résumés et titres, les comptes rendus, les actions, les tags et les formules, quelle que soit la langue parlée. Le chat, les traductions et le texte des captures ne sont pas concernés."
+  "aiOutputLanguageHint": "La langue dans laquelle sont rédigés les résumés et titres, les comptes rendus, les actions, les tags et les formules, quelle que soit la langue parlée. Le chat, les traductions et le texte des captures ne sont pas concernés.",
+  "logViewerHeading": "Journaux",
+  "logViewerDescription": "Le journal de chaque service (API, worker, web, base de données...), en direct et consultable, dans la visionneuse qui tourne à côté de Diariz. Gardez-la ouverte quand vous lancez quelque chose pour voir ce qui se passe et si cela échoue.",
+  "logViewerOpen": "Ouvrir la visionneuse de journaux"
 }
