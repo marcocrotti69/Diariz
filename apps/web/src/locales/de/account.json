@@ -298,6 +298,8 @@
   "toolPhrase_list_action_items": "Aufgaben mit Verantwortlichen und Fristen",
   "toolPhrase_run_formula": "eine Ihrer gespeicherten Formeln ausführen",
   "toolPhrase_add_as_attachment": "eine Antwort an eine Besprechung anhängen",
+  "toolPhrase_get_attachments": "den Text der an eine Besprechung angehängten Dateien",
+  "toolPhrase_save_markdown_attachment": "ein Markdown-Dokument an eine Besprechung anhängen (nur Claude/MCP)",
   "reasoningEnabled": "Reasoning aktivieren",
   "reasoningHint": "Lässt reasoning-fähige Modelle vor der Antwort nachdenken (sendet reasoning_effort). Für Modelle ohne Unterstützung deaktiviert lassen.",
   "reasoningLevel": "Reasoning-Stufe",

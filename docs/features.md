@@ -795,6 +795,15 @@ your own recordings, and both **tokens and web connections are revocable** any t
 section. A Platform Administrator can turn the whole surface off from Settings → Integration (the **Claude/MCP**
 toggle, on by default so it never breaks an already-connected client); when it is off, the `/mcp` endpoint and
 any `dz_mcp_` token stop authenticating.
+  **Minutes from your own Claude Code.** Two tools let a local Claude Code (on the user's own subscription, no
+  API key in Diariz) write meeting minutes from the transcript **plus the notes attached to the meeting** and
+  hand the result back: `get_attachments` returns the text of every attachment on a recording (notes,
+  Markdown, Word/Excel/PowerPoint, PDF, emails, links - read exactly as the chat's "include attachments" reads
+  them, naming any that cannot be read), and `save_markdown_attachment` files a Markdown document onto one
+  recording as a `.md` attachment, ready to open, edit and download. The writer uses the same size and quota
+  rules as the UI's Markdown attachment, needs the target to resolve to exactly one of the user's recordings
+  (an ambiguous name is refused with the matches listed), and is offered to MCP clients only: the in-app chat
+  keeps `add_as_attachment`, where the user picks the target.
 - **Formulas: build a document, run it over a recording.** A **Formula** is a **template** plus a chosen
 **context**. The template is built from blocks - **headings**, **literal text**, **substituted meeting details**
 (date, time, title, attendees, duration, the action-items table, the **full timestamped transcript** as a
