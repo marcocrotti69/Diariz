@@ -100,6 +100,9 @@ function Start-BridgeJob($action, [string]$recordingId) {
     $p = Start-Process -FilePath $claude -ArgumentList (Get-ClaudeArguments -Config $config) `
         -RedirectStandardInput $promptPath -RedirectStandardOutput (Join-Path $dir 'out.txt') `
         -RedirectStandardError (Join-Path $dir 'err.txt') -WorkingDirectory $dir -NoNewWindow -PassThru
+    # Take the process handle NOW: a Start-Process -PassThru object that never opened its handle reports an empty
+    # ExitCode once the process has exited, so a successful run would read as failed.
+    $null = $p.Handle
     $jobs[$id] = @{ Id = $id; Process = $p; Started = Get-Date; Dir = $dir; TimedOut = $false }
     Write-BridgeLog "job $id started: action $($action.id), recording $recordingId"
     return $id
