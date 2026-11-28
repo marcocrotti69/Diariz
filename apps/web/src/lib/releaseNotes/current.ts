@@ -18,6 +18,7 @@ export const RECENT: Release[] = [
       "Every file attached to a recording now has a Download link in the Attachments tab, which saves it under its own name. A Markdown attachment - minutes saved by Claude Code, a note saved from the chat - could only be edited in place before, so there was no way to get the .md file itself.",
     fixed: [
       "A Markdown attachment could not be downloaded: its only action was Edit",
+      "The Claude Code bridge installer stopped itself before starting the bridge, so it only ran from the next sign-in",
     ],
   },
   {
