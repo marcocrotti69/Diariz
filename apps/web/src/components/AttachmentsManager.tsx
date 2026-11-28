@@ -149,6 +149,17 @@ export default function AttachmentsManager({
                   >
                     {isMarkdownAttachment(a) ? t("editAttachment") : t("openAttachment")}
                   </button>
+                  {a.kind !== "Url" && (
+                    // Same-origin content URL + `download` = saved under the attachment's own name, even for a
+                    // Markdown file whose row button edits it instead of opening it.
+                    <a
+                      href={api.attachmentContentUrl(recordingId, a.id)}
+                      download={a.name}
+                      className="mr-2 text-blue-600 hover:underline dark:text-blue-400"
+                    >
+                      {t("downloadAttachment")}
+                    </a>
+                  )}
                   <button
                     type="button"
                     disabled={busy}

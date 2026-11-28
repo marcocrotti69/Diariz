@@ -381,6 +381,7 @@
   "openAttachmentMenu": "Abrir un adjunto",
   "openAttachment": "Abrir",
   "editAttachment": "Editar",
+  "downloadAttachment": "Descargar",
   "attachmentLoadFailed": "No se pudo cargar este adjunto.",
   "folderOwnAttachmentsHeading": "Adjuntos de esta carpeta",
   "folderTranscriptAttachmentsHeading": "De las transcripciones de esta carpeta",

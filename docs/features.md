@@ -228,7 +228,7 @@ a vision-capable model about it.
 turns from being merged past it.
 - **Extract text from a screenshot (OCR).** Where a Platform Administrator has routed a model to the **OCR**
 call type, the capture viewer gains two extract buttons: one puts the text into the **chat prompt**, the other
-saves it as a **Markdown attachment** on the meeting (where it is renameable, editable, and pulled into chat
+saves it as a **Markdown attachment** on the meeting (where it is renameable, editable, downloadable, and pulled into chat
 with the rest). Both share a single model call - the result is cached on the capture, so the second
 destination is instant and free, and a "force" re-read overwrites it. Extract several captures and they
 **accumulate** in the chat's context pill rather than replacing each other, each block headed by its capture;

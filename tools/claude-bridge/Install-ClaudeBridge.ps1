@@ -18,7 +18,9 @@ $link = Join-Path $startup 'Diariz Claude Code bridge.lnk'
 
 function Stop-Bridge {
     Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" |
-        Where-Object { $_.CommandLine -like '*ClaudeBridge.ps1*' } |
+        # "\ClaudeBridge.ps1" with its backslash, and never this process: "Install-ClaudeBridge.ps1" also contains
+        # "ClaudeBridge.ps1", so a looser match made the installer stop itself before it started the bridge.
+        Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like '*\ClaudeBridge.ps1*' } |
         ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 }
 
