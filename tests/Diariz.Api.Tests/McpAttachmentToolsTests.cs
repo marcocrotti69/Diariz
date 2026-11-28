@@ -135,6 +135,24 @@ public class McpAttachmentToolsTests
         Assert.Contains("Verbale kickoff.md", result);
     }
 
+    /// <summary>A recording's default name carries a date with slashes ("Mic 28/11/2026, 18:52:06"), and a client
+    /// naming the minutes after it must not lose everything before the last slash: the separators become hyphens,
+    /// so the name stays readable and still cannot pose as a path.</summary>
+    [Fact]
+    public async Task Save_KeepsANameWithSlashes_ReplacingThemWithHyphens()
+    {
+        using var db = TestDb.Create();
+        var storage = new FakeAudioStorage();
+        var me = Guid.NewGuid();
+        var rec = SeedRecording(db, me, "Kickoff");
+
+        await Writer(db, storage).ExecuteAsync(
+            Args($$"""{"recording_id":"{{rec}}","name":"Verbale kickoff Mic 28/11/2026, 18:52:06","content":"# V"}"""), Ctx(me), default);
+
+        var a = Assert.Single(db.Attachments.Where(x => x.RecordingId == rec));
+        Assert.Equal("Verbale kickoff Mic 28-11-2026, 18:52:06.md", a.Name);
+    }
+
     [Fact]
     public async Task Save_FindsTheRecordingByName()
     {

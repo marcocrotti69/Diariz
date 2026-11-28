@@ -333,12 +333,7 @@ public class SectionAttachmentsController : ControllerBase
 
     // ---- helpers (mirrors AttachmentsController) ----
 
-    private static string MarkdownName(string? name)
-    {
-        var trimmed = SafeName(StripPath(name ?? ""));
-        if (trimmed.Length == 0) trimmed = "note";
-        return trimmed.EndsWith(".md", StringComparison.OrdinalIgnoreCase) ? trimmed : trimmed + ".md";
-    }
+    private static string MarkdownName(string? name) => AttachmentNames.Markdown(name);
 
     private static string SafeName(string name)
     {

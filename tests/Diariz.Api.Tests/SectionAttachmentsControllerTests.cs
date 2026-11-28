@@ -81,6 +81,19 @@ public class SectionAttachmentsControllerTests
     }
 
     [Fact]
+    public async Task AddMarkdown_KeepsANameWithSlashes_ReplacingThemWithHyphens()
+    {
+        using var db = TestDb.Create();
+        var userId = Guid.NewGuid();
+        var section = await Seed(db, userId);
+        var controller = Build(db, userId);
+
+        var dto = Assert.IsType<AttachmentDto>(
+            (await controller.AddMarkdown(section.Id, new AddMarkdownAttachmentRequest(@"Notes 28/11/2026 a\b", "x"))).Value);
+        Assert.Equal("Notes 28-11-2026 a-b.md", dto.Name);
+    }
+
+    [Fact]
     public async Task AddUrl_CreatesRow_WithHostNameDefault()
     {
         using var db = TestDb.Create();
