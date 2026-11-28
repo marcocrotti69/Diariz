@@ -1744,10 +1744,10 @@ is the web app's `/logo.png` (built from `App:PublicUrl`; omitted when that orig
   `IChatTool`/`IChatToolRegistry` used by chat onto MCP `tools/list` + `tools/call` — no duplicate logic, and a
   new `IChatTool` lights up in both chat and MCP. The catalog is the user's **per-tool-enabled** tools
   (respecting the per-tool choices on Preferences → Assistant, but **not** the chat *master* switch — the MCP opt-in is holding a
-  token), **minus `add_as_attachment`** (which needs an in-chat selection). `send_email` is included (it can only
+  token), **minus `add_as_attachment`** (which needs an in-chat selection). Conversely a tool with `IChatTool.McpOnly` (today `save_markdown_attachment`, which writes a `.md` attachment directly through `IMarkdownAttachmentWriter` - the same writer as `POST .../attachments/markdown`) is exposed over MCP but never put in the chat's active tools; `get_attachments` (attachment text via `IAttachmentTextResolver`) is in both. `send_email` is included (it can only
   ever email the user's own address). Each tool carries an MCP **`readOnlyHint` annotation** (from
-  `IChatTool.ReadOnly` — true for every read/search tool, **false for the two write tools, `send_email` and
-  `run_formula`**) plus
+  `IChatTool.ReadOnly` — true for every read/search tool, **false for the write tools, `send_email`,
+  `run_formula` and `save_markdown_attachment`**) plus
   `destructiveHint=false`, so clients can group read-only vs write tools (`McpToolProjection.Annotations`). Tool
   results' in-app deep-links are rewritten to **absolute** URLs (`McpLinkRewriter`, against `App:PublicUrl` or the
   request origin) so they're clickable in Claude.

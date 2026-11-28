@@ -116,7 +116,8 @@
     "get_transcript": "get transcript",
     "get_meeting_minutes": "get minutes",
     "get_recording_details": "recording details",
-    "run_formula": "run formula"
+    "run_formula": "run formula",
+    "get_attachments": "get attachments"
   },
   "attachedScreenshot": "Attached screenshot",
   "removeScreenshot": "Remove screenshot",

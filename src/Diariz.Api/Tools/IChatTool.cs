@@ -46,6 +46,10 @@ public interface IChatTool
     /// <c>readOnlyHint</c> annotation so they can group read-only vs write tools.</summary>
     bool ReadOnly => true;
 
+    /// <summary>True for a tool offered to MCP clients only, never to the in-app chat model - e.g. a direct
+    /// writer whose in-chat counterpart lets the user choose the target in the UI instead.</summary>
+    bool McpOnly => false;
+
     /// <summary>Runs the tool and returns the text result that is fed back to the model as a tool message.</summary>
     Task<string> ExecuteAsync(JsonElement args, ChatToolContext ctx, CancellationToken ct);
 }

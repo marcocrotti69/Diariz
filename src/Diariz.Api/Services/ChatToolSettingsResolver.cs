@@ -57,7 +57,7 @@ public sealed class ChatToolSettingsResolver : IChatToolSettingsResolver
         }).ToList();
 
         var active = master
-            ? _registry.All.Where(t => catalog.First(c => c.Name == t.Name).Enabled).ToList()
+            ? _registry.All.Where(t => !t.McpOnly && catalog.First(c => c.Name == t.Name).Enabled).ToList()
             : new List<IChatTool>();
 
         return new ChatToolSettings(master, active, catalog);

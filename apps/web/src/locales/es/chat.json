@@ -116,7 +116,8 @@
     "get_transcript": "obtener transcripción",
     "get_meeting_minutes": "obtener acta",
     "get_recording_details": "detalles de la grabación",
-    "run_formula": "ejecutar fórmula"
+    "run_formula": "ejecutar fórmula",
+    "get_attachments": "leer adjuntos"
   },
   "attachedScreenshot": "Captura adjunta",
   "removeScreenshot": "Quitar captura",

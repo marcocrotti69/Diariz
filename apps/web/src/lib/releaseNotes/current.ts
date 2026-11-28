@@ -9,6 +9,19 @@ import type { Release } from "./types";
 /// safety net rather than the trigger; the historical epochs average 16.
 export const RECENT: Release[] = [
   {
+    version: "0.283.0",
+    date: "2026-11-28",
+    pr: 11,
+    fork: true,
+    headline: "Claude Code can write meeting minutes from the transcript and your notes, and save them in Diariz",
+    summary:
+      "Claude Code on your own computer can now write the minutes of a meeting from its transcript and the notes attached to it, and leave the result in Diariz. Connected to Diariz with a personal token (Preferences, Integrations), it gets two new tools: one reads the files attached to a recording - notes, Word documents, PDFs, spreadsheets, emails - and one saves the Markdown it has written back onto the recording as an attachment, which you open, edit or download like any other.\n\nIt runs on your Claude Code subscription: no API key and no per-use cost in Diariz. The save tool writes only to one of your own recordings, follows the same size and storage limits as an attachment you add yourself, and asks again rather than guessing when a name matches several recordings. The in-app assistant is unchanged.",
+    added: [
+      "MCP tool get_attachments: the text of the files attached to a recording",
+      "MCP tool save_markdown_attachment: save a Markdown document onto a recording as a .md attachment",
+    ],
+  },
+  {
     version: "0.282.0",
     date: "2026-11-28",
     pr: 10,

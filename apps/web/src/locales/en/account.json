@@ -298,6 +298,8 @@
   "toolPhrase_list_action_items": "actions, with owners and deadlines",
   "toolPhrase_run_formula": "run one of your saved formulas",
   "toolPhrase_add_as_attachment": "save an answer onto a meeting",
+  "toolPhrase_get_attachments": "the text of the files attached to a meeting",
+  "toolPhrase_save_markdown_attachment": "save a Markdown document onto a meeting (Claude/MCP only)",
   "reasoningEnabled": "Enable reasoning",
   "reasoningHint": "Ask reasoning-capable models to think before answering (sends reasoning_effort). Leave off for models that don't support it.",
   "reasoningLevel": "Reasoning level",

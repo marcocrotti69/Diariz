@@ -298,6 +298,8 @@
   "toolPhrase_list_action_items": "actions, avec responsables et échéances",
   "toolPhrase_run_formula": "exécuter une de vos formules enregistrées",
   "toolPhrase_add_as_attachment": "enregistrer une réponse sur une réunion",
+  "toolPhrase_get_attachments": "le texte des fichiers joints à une réunion",
+  "toolPhrase_save_markdown_attachment": "enregistrer un document Markdown sur une réunion (Claude/MCP uniquement)",
   "reasoningEnabled": "Activer le raisonnement",
   "reasoningHint": "Demande aux modèles compatibles de réfléchir avant de répondre (envoie reasoning_effort). Laissez désactivé pour les modèles qui ne le prennent pas en charge.",
   "reasoningLevel": "Niveau de raisonnement",

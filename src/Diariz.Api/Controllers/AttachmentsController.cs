@@ -25,14 +25,17 @@ public class AttachmentsController : ControllerBase
     private readonly IAudioStorage _storage;
     private readonly IStorageUsage _usage;
     private readonly AttachmentOptions _options;
+    private readonly IMarkdownAttachmentWriter _markdown;
 
     public AttachmentsController(
-        DiarizDbContext db, IAudioStorage storage, IStorageUsage usage, IOptions<AttachmentOptions> options)
+        DiarizDbContext db, IAudioStorage storage, IStorageUsage usage, IOptions<AttachmentOptions> options,
+        IMarkdownAttachmentWriter? markdown = null)
     {
         _db = db;
         _storage = storage;
         _usage = usage;
         _options = options.Value;
+        _markdown = markdown ?? new MarkdownAttachmentWriter(db, storage, usage, options);
     }
 
     private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -129,48 +132,14 @@ public class AttachmentsController : ControllerBase
         "ones that can be edited afterwards, through the content endpoint.")]
     public async Task<ActionResult<AttachmentDto>> AddMarkdown(Guid recordingId, AddMarkdownAttachmentRequest req)
     {
-        if (!await OwnsAsync(recordingId)) return NotFound();
-        if (string.IsNullOrWhiteSpace(req.Content)) return BadRequest("Content is required.");
-
-        var bytes = Encoding.UTF8.GetBytes(req.Content);
-        if (bytes.Length > _options.MaxBytes)
-            return StatusCode(StatusCodes.Status413PayloadTooLarge,
-                $"Attachment too large. The maximum is {_options.MaxBytes / (1024 * 1024)} MB.");
-
-        var quota = await _db.Users.Where(u => u.Id == UserId).Select(u => u.QuotaBytes).FirstOrDefaultAsync();
-        var used = await _usage.UsedBytesAsync(UserId);
-        if (used + bytes.Length > quota)
-            return StatusCode(StatusCodes.Status413PayloadTooLarge,
-                "Storage quota exceeded. Delete some recordings/attachments or ask an administrator to raise your quota.");
-
-        var id = Guid.NewGuid();
-        var blobKey = $"{UserId}/attachments/{id}.md";
-        await using (var ms = new MemoryStream(bytes))
-            await _storage.UploadAsync(blobKey, ms, "text/markdown");
-
-        var attachment = new Attachment
+        var result = await _markdown.AddAsync(UserId, recordingId, req.Name, req.Content);
+        return result.Failure switch
         {
-            Id = id,
-            RecordingId = recordingId,
-            Kind = AttachmentKind.File,
-            Name = MarkdownName(req.Name),
-            BlobKey = blobKey,
-            ContentType = "text/markdown",
-            SizeBytes = bytes.Length,
-            Ordinal = await NextOrdinalAsync(recordingId),
+            MarkdownAttachmentFailure.None => ToDto(result.Attachment!),
+            MarkdownAttachmentFailure.NotFound => NotFound(),
+            MarkdownAttachmentFailure.EmptyContent => BadRequest(result.Message),
+            _ => StatusCode(StatusCodes.Status413PayloadTooLarge, result.Message),
         };
-        _db.Attachments.Add(attachment);
-        await _db.SaveChangesAsync();
-        return ToDto(attachment);
-    }
-
-    /// <summary>A safe display name for a Markdown attachment: strip any path, default to "note", ensure it
-    /// ends in <c>.md</c>.</summary>
-    private static string MarkdownName(string? name)
-    {
-        var trimmed = SafeName(StripPath(name ?? ""));
-        if (trimmed.Length == 0) trimmed = "note";
-        return trimmed.EndsWith(".md", StringComparison.OrdinalIgnoreCase) ? trimmed : trimmed + ".md";
     }
 
     /// <summary>Attach a URL (address + optional display name).</summary>
@@ -304,21 +273,7 @@ public class AttachmentsController : ControllerBase
         return NoContent();
     }
 
-    /// <summary>Trim a display name and cap its length (the file branch path-strips before calling this).</summary>
-    private static string SafeName(string name)
-    {
-        var trimmed = name.Trim();
-        return trimmed.Length > 256 ? trimmed[..256] : trimmed;
-    }
+    private static string SafeName(string name) => AttachmentNames.Safe(name);
 
-    /// <summary>Strip any smuggled directory path from a user-supplied name, taking everything after the
-    /// last <c>/</c> or <c>\</c>. Unlike <see cref="Path.GetFileName(string?)"/> this is OS-independent:
-    /// on Linux GetFileName ignores <c>\</c>, so <c>..\..\secret</c> would pass through unstripped (the
-    /// API runs in Linux containers). It also never treats <c>:</c> as a volume separator, so names like
-    /// <c>"Email: subject"</c> survive intact.</summary>
-    private static string StripPath(string name)
-    {
-        var cut = name.LastIndexOfAny(new[] { '/', '\\' });
-        return cut >= 0 ? name[(cut + 1)..] : name;
-    }
+    private static string StripPath(string name) => AttachmentNames.StripPath(name);
 }

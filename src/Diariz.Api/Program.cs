@@ -473,6 +473,10 @@ builder.Services.AddScoped<IChatTool, GetRecordingDetailsTool>();
 builder.Services.AddScoped<IChatTool, SendEmailTool>();
 // A write tool that saves prepared content to a transcript as a Markdown attachment (client resolves which).
 builder.Services.AddScoped<IChatTool, AddAsAttachmentTool>();
+// Minutes from a local Claude Code over MCP: read the notes attached to a recording, save the result back.
+builder.Services.AddScoped<IChatTool, GetAttachmentsTool>();
+builder.Services.AddScoped<IChatTool, SaveMarkdownAttachmentTool>();
+builder.Services.AddScoped<IMarkdownAttachmentWriter, MarkdownAttachmentWriter>();
 // A write tool that runs a saved Formula over a recording and persists the result (also exposed over MCP).
 builder.Services.AddScoped<IChatTool, RunFormulaTool>();
 builder.Services.AddScoped<IChatToolRegistry, ChatToolRegistry>();
