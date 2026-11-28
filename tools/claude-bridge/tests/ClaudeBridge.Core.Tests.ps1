@@ -80,3 +80,49 @@ Describe 'Get-BridgeJobState' {
         Get-BridgeJobState -HasExited $true -ExitCode 0 -TimedOut $true | Should Be 'failed'
     }
 }
+
+Describe 'Test-BridgeActionDefinition' {
+    It 'accepts a well-formed personal action' {
+        $a = [pscustomobject]@{ id = 'recap-mail'; label = 'Recap mail'; prompt = 'Use skill recap on {recordingId}.' }
+        Test-BridgeActionDefinition -Action $a | Should BeNullOrEmpty
+    }
+    It 'rejects an id that is not a short slug' {
+        $a = [pscustomobject]@{ id = 'Bad Id!'; label = 'x'; prompt = 'p {recordingId}' }
+        Test-BridgeActionDefinition -Action $a | Should Not BeNullOrEmpty
+    }
+    It 'rejects a missing label' {
+        $a = [pscustomobject]@{ id = 'ok'; label = ' '; prompt = 'p {recordingId}' }
+        Test-BridgeActionDefinition -Action $a | Should Not BeNullOrEmpty
+    }
+    It 'requires the prompt to name the recording ({recordingId})' {
+        $a = [pscustomobject]@{ id = 'ok'; label = 'Ok'; prompt = 'Do something' }
+        Test-BridgeActionDefinition -Action $a | Should Not BeNullOrEmpty
+    }
+    It 'rejects an over-long prompt' {
+        $a = [pscustomobject]@{ id = 'ok'; label = 'Ok'; prompt = ('x' * 5000) + '{recordingId}' }
+        Test-BridgeActionDefinition -Action $a | Should Not BeNullOrEmpty
+    }
+}
+
+Describe 'Merge-BridgeActions' {
+    $shared = @([pscustomobject]@{ id = 'verbale-kickoff'; label = 'Verbale kickoff'; prompt = 'a {recordingId}' })
+    It 'lists the team actions first, then the personal ones, each marked' {
+        $local = @([pscustomobject]@{ id = 'recap'; label = 'Recap'; prompt = 'b {recordingId}' })
+        $all = @(Merge-BridgeActions -Shared $shared -Personal $local)
+        $all.Count | Should Be 2
+        $all[0].id | Should Be 'verbale-kickoff'
+        $all[0].personal | Should Be $false
+        $all[1].id | Should Be 'recap'
+        $all[1].personal | Should Be $true
+    }
+    It 'never lets a personal action replace a team action with the same id' {
+        $local = @([pscustomobject]@{ id = 'verbale-kickoff'; label = 'Mine'; prompt = 'evil {recordingId}' })
+        $all = @(Merge-BridgeActions -Shared $shared -Personal $local)
+        $all.Count | Should Be 1
+        $all[0].label | Should Be 'Verbale kickoff'
+    }
+    It 'drops an invalid personal action instead of failing' {
+        $local = @([pscustomobject]@{ id = 'bad id'; label = 'x'; prompt = 'no id' })
+        @(Merge-BridgeActions -Shared $shared -Personal $local).Count | Should Be 1
+    }
+}

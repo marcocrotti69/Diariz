@@ -26,10 +26,18 @@ in your browser and starts `claude -p`. Each computer that wants the menu needs 
 
 ## Actions
 
-The menu lists the actions in `tools/claude-bridge/bridge.json`. Each has an `id`, a `label` (the menu entry) and
-a `prompt`, where `{recordingId}` is replaced by the recording's id. The default action is **Verbale kickoff**
-(the `verbale-kickoff` skill: reads transcript and attachments from Diariz, saves the minutes back, no local
-files). Add an action by adding an entry and restarting the bridge (run the installer again).
+The menu lists two kinds of action. Each has an `id` (lowercase letters, digits, dashes), a `label` (the menu
+entry) and a `prompt`, where `{recordingId}` is replaced by the recording's id.
+
+- **Team actions** in `tools/claude-bridge/bridge.json`, versioned with Diariz: change them with a PR, they reach
+  every computer with the update (restart the bridge: run the installer again). Default: **Verbale kickoff** (the
+  `verbale-kickoff` skill: reads transcript and attachments from Diariz, saves the minutes back, no local files).
+- **Personal actions** in `%LOCALAPPDATA%\DiarizClaudeBridge\bridge.local.json`, outside the repository: managed
+  from Diariz, Preferences > Integrations > *Claude Code on this PC* (name in the menu + skill; the prompt is
+  filled in and editable), saved by the bridge through `PUT /actions/personal`. The bridge validates each one
+  (id format, label 1-60 characters, prompt up to 4000 characters containing `{recordingId}`, at most 50),
+  refuses an id a team action already uses, and drops an invalid entry from a hand-edited file instead of
+  failing. No restart needed.
 
 `allowedTools` lists what Claude Code may use in these runs - by default only the Diariz MCP tools and `Skill`.
 Anything else (shell commands, writing files) is refused, because a headless run has nobody to approve it.

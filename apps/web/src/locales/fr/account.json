@@ -742,5 +742,17 @@
   "claudeBridgeActions": "Actions : {{actions}}",
   "claudeBridgeNotRunning": "Inactif sur ce PC. Pour l'installer, avec Claude Code installé et connecté à Diariz par MCP, lancez",
   "claudeBridgeUrl": "Adresse du pont",
-  "claudeBridgeCheck": "Vérifier"
+  "claudeBridgeCheck": "Vérifier",
+  "claudeBridgeAddAction": "Ajouter une action personnelle",
+  "claudeBridgeTeam": "équipe",
+  "claudeBridgePersonal": "personnelle",
+  "claudeBridgeRemove": "Supprimer",
+  "claudeBridgeRemoveAction": "Supprimer {{label}}",
+  "claudeBridgeLabel": "Nom dans le menu",
+  "claudeBridgeSkill": "Skill",
+  "claudeBridgePrompt": "Instruction pour Claude Code",
+  "claudeBridgePromptHint": "Remplie à partir du skill ; modifiez-la si besoin. Elle doit contenir {recordingId}, remplacé par l'enregistrement sur lequel le menu est utilisé. Claude Code ne peut utiliser que les outils de Diariz et vos skills.",
+  "claudeBridgeCancel": "Annuler",
+  "claudeBridgeSaveAction": "Enregistrer l'action",
+  "claudeBridgeSaveFailed": "Le pont a refusé l'action : vérifiez le nom et que l'instruction contient {recordingId}."
 }

@@ -47,6 +47,43 @@ function Get-ClaudeArguments {
     return @('-p', '--output-format', 'text', '--allowedTools', ((@($Config.allowedTools)) -join ','))
 }
 
+function Test-BridgeActionDefinition {
+    <# The reason a (personal) action definition is not acceptable, or $null when it is. The id is a short slug
+       (it goes in URLs and in the menu), the label a short name, and the prompt must name the recording with
+       {recordingId} - an action that ignores the recording it was started on makes no sense - and stay bounded. #>
+    param($Action)
+    if ($null -eq $Action) { return 'missing action' }
+    if (-not ([string]$Action.id -match '^[a-z0-9][a-z0-9-]{0,39}$')) { return 'id must be lowercase letters, digits and dashes (max 40)' }
+    $label = ([string]$Action.label).Trim()
+    if ($label.Length -eq 0 -or $label.Length -gt 60) { return 'label must be 1-60 characters' }
+    $prompt = [string]$Action.prompt
+    if ($prompt.Length -gt 4000) { return 'prompt must be at most 4000 characters' }
+    if (-not $prompt.Contains('{recordingId}')) { return 'prompt must contain {recordingId}' }
+    return $null
+}
+
+function Merge-BridgeActions {
+    <# The menu: the team actions (bridge.json, versioned) first, then this user's personal ones
+       (bridge.local.json). A personal action can never replace a team action with the same id, and an invalid one
+       is dropped rather than breaking the menu. Each entry carries `personal`. #>
+    param($Shared, $Personal)
+    $out = New-Object System.Collections.ArrayList
+    $ids = @{}
+    foreach ($a in @($Shared)) {
+        if ($null -eq $a) { continue }
+        $ids[[string]$a.id] = $true
+        [void]$out.Add([pscustomobject]@{ id = [string]$a.id; label = [string]$a.label; prompt = [string]$a.prompt; personal = $false })
+    }
+    foreach ($a in @($Personal)) {
+        if ($null -eq $a) { continue }
+        if ($ids.ContainsKey([string]$a.id)) { continue }
+        if (Test-BridgeActionDefinition -Action $a) { continue }
+        $ids[[string]$a.id] = $true
+        [void]$out.Add([pscustomobject]@{ id = [string]$a.id; label = ([string]$a.label).Trim(); prompt = [string]$a.prompt; personal = $true })
+    }
+    return $out
+}
+
 function Get-BridgeJobState {
     param([bool]$HasExited, $ExitCode, [bool]$TimedOut)
     if (-not $HasExited) { return 'running' }
@@ -55,5 +92,5 @@ function Get-BridgeJobState {
     return 'failed'
 }
 
-Export-ModuleMember -Function Test-BridgeOrigin, Test-BridgeHost, Resolve-BridgeAction, New-BridgePrompt,
+Export-ModuleMember -Function Test-BridgeOrigin, Test-BridgeHost, Resolve-BridgeAction, New-BridgePrompt, Test-BridgeActionDefinition, Merge-BridgeActions,
     Get-ClaudeArguments, Get-BridgeJobState

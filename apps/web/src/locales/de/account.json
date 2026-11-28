@@ -742,5 +742,17 @@
   "claudeBridgeActions": "Aktionen: {{actions}}",
   "claudeBridgeNotRunning": "Läuft nicht auf diesem PC. Zum Einrichten, mit installiertem und per MCP mit Diariz verbundenem Claude Code, ausführen:",
   "claudeBridgeUrl": "Bridge-Adresse",
-  "claudeBridgeCheck": "Prüfen"
+  "claudeBridgeCheck": "Prüfen",
+  "claudeBridgeAddAction": "Persönliche Aktion hinzufügen",
+  "claudeBridgeTeam": "Team",
+  "claudeBridgePersonal": "persönlich",
+  "claudeBridgeRemove": "Entfernen",
+  "claudeBridgeRemoveAction": "{{label}} entfernen",
+  "claudeBridgeLabel": "Name im Menü",
+  "claudeBridgeSkill": "Skill",
+  "claudeBridgePrompt": "Anweisung für Claude Code",
+  "claudeBridgePromptHint": "Aus dem Skill vorausgefüllt; bei Bedarf ändern. Sie muss {recordingId} enthalten, das durch die Aufnahme ersetzt wird, auf der das Menü verwendet wird. Claude Code kann nur die Werkzeuge von Diariz und Ihre Skills verwenden.",
+  "claudeBridgeCancel": "Abbrechen",
+  "claudeBridgeSaveAction": "Aktion speichern",
+  "claudeBridgeSaveFailed": "Die Bridge hat die Aktion abgelehnt: Prüfen Sie den Namen und ob die Anweisung {recordingId} enthält."
 }
