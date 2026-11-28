@@ -73,6 +73,10 @@ only use Diariz's tools and your skills. A personal action cannot take the name 
 
 - **No Claude Code menu:** the bridge is not running on this computer. Check the card in Preferences >
   Integrations, and run the installer again.
+- **The log says "cannot listen on port":** another program on this computer holds the bridge's port - often
+  WSL, when it runs in mirrored networking mode. Give the bridge another port: add `"port": 28123` (any free
+  number from 1024 up) to `%LOCALAPPDATA%\DiarizClaudeBridge\bridge.local.json`, run the installer again, and
+  enter `http://127.0.0.1:28123` as the address on the **Claude Code on this PC** card.
 - **"did not complete", with a message under it:** that message is Claude Code's own. "MCP server not
   connected" means step 2; an unknown skill means step 3.
 - The bridge keeps a log in `%LOCALAPPDATA%\DiarizClaudeBridge\bridge.log`.

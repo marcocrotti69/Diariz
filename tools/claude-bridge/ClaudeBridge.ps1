@@ -30,7 +30,6 @@ Import-Module (Join-Path $PSScriptRoot 'ClaudeBridge.Core.psm1') -Force
 
 $BridgeVersion = '1.1'
 $config = [IO.File]::ReadAllText($ConfigPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
-$port = [int]$config.port
 $timeoutMinutes = if ($config.timeoutMinutes) { [int]$config.timeoutMinutes } else { 30 }
 
 $home_ = Join-Path $env:LOCALAPPDATA 'DiarizClaudeBridge'
@@ -40,11 +39,18 @@ $logPath = Join-Path $home_ 'bridge.log'
 $personalPath = Join-Path $home_ 'bridge.local.json'
 $utf8 = New-Object Text.UTF8Encoding($false)
 
-function Read-PersonalActions {
-    if (-not (Test-Path $personalPath)) { return @() }
-    try { return @(([IO.File]::ReadAllText($personalPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).actions) }
-    catch { return @() }
+function Read-LocalConfig {
+    if (-not (Test-Path $personalPath)) { return $null }
+    try { return ([IO.File]::ReadAllText($personalPath, [Text.Encoding]::UTF8) | ConvertFrom-Json) }
+    catch { return $null }
 }
+function Read-PersonalActions {
+    $local = Read-LocalConfig
+    if ($null -eq $local) { return @() }
+    return @($local.actions)
+}
+# This PC's own port, when bridge.local.json sets one; otherwise the team's from bridge.json.
+$port = Resolve-BridgePort -Shared $config -Local (Read-LocalConfig)
 $personal = Read-PersonalActions
 $menu = [pscustomobject]@{ actions = @(Merge-BridgeActions -Shared $config.actions -Personal $personal) }
 
@@ -126,7 +132,12 @@ function Start-BridgeJob($action, [string]$recordingId) {
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://127.0.0.1:$port/")
 $listener.Prefixes.Add("http://localhost:$port/")
-try { $listener.Start() } catch { Write-BridgeLog "cannot listen on port ${port}: $($_.Exception.Message)"; throw }
+try { $listener.Start() } catch {
+    Write-BridgeLog ("cannot listen on port ${port}: $($_.Exception.Message) - the port is taken on this PC (WSL in " +
+        "networkingMode=mirrored reserves ports netstat does not show). Set another one as `"port`" in $personalPath " +
+        "and the same address in Diariz, Preferences > Integrations > Claude Code on this PC.")
+    throw
+}
 Write-BridgeLog "bridge $BridgeVersion listening on 127.0.0.1:$port, claude at $claude"
 
 while ($listener.IsListening) {
@@ -171,7 +182,8 @@ while ($listener.IsListening) {
             }
             if ($problem) { Send-Json $ctx 400 @{ error = $problem } $origin; continue }
             $clean = @($incoming | ForEach-Object { [ordered]@{ id = [string]$_.id; label = ([string]$_.label).Trim(); prompt = [string]$_.prompt } })
-            [IO.File]::WriteAllText($personalPath, (ConvertTo-Json @{ actions = $clean } -Depth 5), $utf8)
+            $saved = New-BridgeLocalConfig -Existing (Read-LocalConfig) -Actions $clean
+            [IO.File]::WriteAllText($personalPath, (ConvertTo-Json $saved -Depth 5), $utf8)
             $personal = Read-PersonalActions
             $menu = [pscustomobject]@{ actions = @(Merge-BridgeActions -Shared $config.actions -Personal $personal) }
             Write-BridgeLog "personal actions saved: $($clean.Count)"

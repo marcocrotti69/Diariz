@@ -6,7 +6,10 @@
 /// The address is per machine, not per account (each PC has its own bridge), so it lives in this browser's
 /// localStorage, not in the user's settings.
 
-export const DEFAULT_BRIDGE_URL = "http://127.0.0.1:47321";
+/// Must match `port` in tools/claude-bridge/bridge.json (claudeBridge.test.ts). Below 32768 on purpose: WSL in
+/// mirrored networking mode reserves part of Linux's ephemeral range (32768-60999) on Windows, where a port in
+/// it cannot be opened.
+export const DEFAULT_BRIDGE_URL = "http://127.0.0.1:27321";
 const STORAGE_KEY = "diariz.claudeBridgeUrl";
 
 /// `personal`: this user's own action (kept on the PC, editable here); otherwise a team action from bridge.json.

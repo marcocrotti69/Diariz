@@ -84,6 +84,27 @@ function Merge-BridgeActions {
     return $out
 }
 
+function Resolve-BridgePort {
+    <# The port to listen on: the one in this PC's bridge.local.json when it names a usable one, otherwise the
+       team's from bridge.json. A PC needs its own when the default is taken there - for instance by WSL in
+       mirrored networking mode, which reserves a block of ports that netstat does not show. #>
+    param($Shared, $Local)
+    $p = 0
+    if ($null -ne $Local -and $null -ne $Local.port -and [int]::TryParse([string]$Local.port, [ref]$p) -and
+        $p -ge 1024 -and $p -le 65535) { return $p }
+    return [int]$Shared.port
+}
+
+function New-BridgeLocalConfig {
+    <# What bridge.local.json holds after the personal actions are saved: the new actions, and this PC's port
+       when one was set, so saving actions from Diariz never drops it. #>
+    param($Existing, $Actions)
+    $out = [ordered]@{}
+    if ($null -ne $Existing -and $null -ne $Existing.port) { $out.port = $Existing.port }
+    $out.actions = @($Actions)
+    return $out
+}
+
 function Get-BridgeJobState {
     param([bool]$HasExited, $ExitCode, [bool]$TimedOut)
     if (-not $HasExited) { return 'running' }
@@ -93,4 +114,4 @@ function Get-BridgeJobState {
 }
 
 Export-ModuleMember -Function Test-BridgeOrigin, Test-BridgeHost, Resolve-BridgeAction, New-BridgePrompt, Test-BridgeActionDefinition, Merge-BridgeActions,
-    Get-ClaudeArguments, Get-BridgeJobState
+    Get-ClaudeArguments, Get-BridgeJobState, Resolve-BridgePort, New-BridgeLocalConfig

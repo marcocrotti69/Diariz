@@ -42,7 +42,7 @@ $lnk.TargetPath = (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\po
 $lnk.Arguments = $args_
 $lnk.WorkingDirectory = $PSScriptRoot
 $lnk.WindowStyle = 7
-$lnk.Description = 'Diariz -> Claude Code bridge (127.0.0.1:47321)'
+$lnk.Description = 'Diariz -> Claude Code bridge (127.0.0.1 only)'
 $lnk.Save()
 
 Stop-Bridge
