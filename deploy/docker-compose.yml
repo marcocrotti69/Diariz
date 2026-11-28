@@ -177,6 +177,9 @@ services:
       start_period: 60s
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      # The model name recorded on each transcription. Derived from the worker's WHISPER_MODEL so the label
+      # matches what actually transcribed (it used to fall back to "whisperx-large-v3" whatever ran).
+      Transcription__DefaultModel: whisperx-${WHISPER_MODEL:-large-v3}
       # EF Core logs EVERY executed statement, with its full SQL text, at Information - and the base
       # appsettings.json sets Default=Information, so production was writing a line per query (the webhook
       # poller alone fires every 2 s). src/Diariz.Api/appsettings.Production.json turns those two categories

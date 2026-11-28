@@ -484,10 +484,11 @@ public class RecordingsController : ControllerBase
 
     /// <summary>Bytes per second of captured audio, used only to charge a provisional quota estimate at
     /// the start of a live capture. A live recording cannot know its size in advance, and the normal
-    /// check runs against a known <c>audio.Length</c>. Measured from the recorder's own WebM/Opus output
-    /// (~193 KB for 12 s, so ~16 KB/s); the estimate is reconciled to the real size at finalise, so an
-    /// error here costs a slightly wrong quota reading mid-meeting and nothing after it.</summary>
-    private const long LiveEstimatedBytesPerSecond = 16_000;
+    /// check runs against a known <c>audio.Length</c>. The web recorder encodes Opus at 32 kbps (4 KB/s; it was
+    /// ~16 KB/s at the browser's own default, measured as ~193 KB for 12 s). Keep this in step with
+    /// <c>audioBitsPerSecond</c> in <c>Recorder.tsx</c>. The estimate is reconciled to the real size at
+    /// finalise, so an error here costs a slightly wrong quota reading mid-meeting and nothing after it.</summary>
+    private const long LiveEstimatedBytesPerSecond = 4_000;
 
     [HttpPost("live")]
     [EndpointSummary("Begin a live recording")]

@@ -130,6 +130,9 @@ services:
       start_period: 60s
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      # The model name recorded on each transcription. Derived from the worker's WHISPER_MODEL so the label
+      # matches what actually transcribed (it used to fall back to "whisperx-large-v3" whatever ran).
+      Transcription__DefaultModel: whisperx-${WHISPER_MODEL:-large-v3}
       ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=diariz;Username=diariz;Password=${POSTGRES_PASSWORD:?required - set POSTGRES_PASSWORD in deploy/.env}"
       Jwt__Key: ${JWT_KEY:?required - set JWT_KEY in deploy/.env (random, at least 32 bytes)}
       Storage__Endpoint: "http://s3:8333"
