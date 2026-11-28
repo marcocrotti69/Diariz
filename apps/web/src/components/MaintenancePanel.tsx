@@ -56,7 +56,9 @@ export default function MaintenancePanel() {
     api
       .getLogViewer()
       .then((v) => {
-        if (live) setLogViewerUrl(v.url);
+        // Only a configured viewer changes anything: with none, there is no state to update (and no late
+        // re-render after the panel has already settled).
+        if (live && v.url) setLogViewerUrl(v.url);
       })
       .catch(() => {
         // No viewer is as good as an unreachable one: the section simply stays hidden.
