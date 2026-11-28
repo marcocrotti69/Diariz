@@ -49,6 +49,24 @@ export default function MaintenancePanel() {
   // Tag backfill (manual one-shot): queue tag extraction for every never-tagged recording.
   const [tagRunBusy, setTagRunBusy] = useState(false);
   const [tagRunMsg, setTagRunMsg] = useState<string | null>(null);
+  // The deployment's external log viewer, when one is configured (Logs__ViewerUrl). Null hides the section.
+  const [logViewerUrl, setLogViewerUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    api
+      .getLogViewer()
+      .then((v) => {
+        // Only a configured viewer changes anything: with none, there is no state to update (and no late
+        // re-render after the panel has already settled).
+        if (live && v.url) setLogViewerUrl(v.url);
+      })
+      .catch(() => {
+        // No viewer is as good as an unreachable one: the section simply stays hidden.
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
   // Backup: the download is a plain anchor, and the server sends nothing until the whole archive is built -
   // minutes of silence on a large platform. Poll the server's build status so the panel can say it's running.
   const [backupWatching, setBackupWatching] = useState(false);
@@ -175,6 +193,20 @@ export default function MaintenancePanel() {
 
   return (
     <div className="space-y-5">
+      {logViewerUrl && (
+        <section className="space-y-2">
+          <h3 className="text-sm font-medium text-gray-700 dark:text-gray-200">{t("logViewerHeading")}</h3>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t("logViewerDescription")}</p>
+          <a
+            href={logViewerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block rounded border px-3 py-1.5 text-sm hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+          >
+            {t("logViewerOpen")}
+          </a>
+        </section>
+      )}
       <section className="space-y-2">
         <h3 className="text-sm font-medium text-gray-700 dark:text-gray-200">{t("backupHeading")}</h3>
         <p className="text-xs text-gray-500 dark:text-gray-400">{t("backupDescription")}</p>

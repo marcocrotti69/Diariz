@@ -730,5 +730,8 @@
   "processingBody": "Lo que se ejecuta cuando se transcribe una grabación nueva, salvo que elijas otra cosa en el menú IA de la grabadora. También se aplica a las grabaciones de la aplicación de escritorio, del calendario y de la API. Sin resumen, las grabaciones nuevas tampoco reciben un nombre automático. Puedes ejecutar cualquier paso más tarde con Regenerar IA en la grabación.",
   "aiOutputLanguage": "Idioma del contenido de IA",
   "aiOutputLanguageAuto": "Que decida el modelo",
-  "aiOutputLanguageHint": "El idioma en que se escriben los resúmenes y títulos, las actas, las acciones, las etiquetas y las fórmulas, sea cual sea el idioma hablado. No afecta al chat, a las traducciones ni al texto de las capturas."
+  "aiOutputLanguageHint": "El idioma en que se escriben los resúmenes y títulos, las actas, las acciones, las etiquetas y las fórmulas, sea cual sea el idioma hablado. No afecta al chat, a las traducciones ni al texto de las capturas.",
+  "logViewerHeading": "Registros",
+  "logViewerDescription": "El registro de cada servicio (API, worker, web, base de datos...), en directo y con búsqueda, en el visor de registros que funciona junto a Diariz. Déjalo abierto mientras lanzas algo para ver qué ocurre y si falla.",
+  "logViewerOpen": "Abrir el visor de registros"
 }

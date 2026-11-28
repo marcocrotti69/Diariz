@@ -730,5 +730,8 @@
   "processingBody": "Was nach der Transkription einer neuen Aufnahme ausgeführt wird, sofern Sie im KI-Menü des Rekorders nichts anderes wählen. Gilt auch für Aufnahmen aus der Desktop-App, aus Kalenderterminen und über die API. Ohne Zusammenfassung erhalten neue Aufnahmen auch keinen automatischen Namen. Jeden Schritt können Sie später mit KI neu erstellen an der Aufnahme ausführen.",
   "aiOutputLanguage": "Sprache der KI-Inhalte",
   "aiOutputLanguageAuto": "Dem Modell überlassen",
-  "aiOutputLanguageHint": "Die Sprache, in der Zusammenfassungen und Titel, Besprechungsprotokolle, Aktionspunkte, Tags und Formeln geschrieben werden, unabhängig von der gesprochenen Sprache. Chat, Übersetzungen und Screenshot-Text sind nicht betroffen."
+  "aiOutputLanguageHint": "Die Sprache, in der Zusammenfassungen und Titel, Besprechungsprotokolle, Aktionspunkte, Tags und Formeln geschrieben werden, unabhängig von der gesprochenen Sprache. Chat, Übersetzungen und Screenshot-Text sind nicht betroffen.",
+  "logViewerHeading": "Protokolle",
+  "logViewerDescription": "Die Protokolle aller Dienste (API, Worker, Web, Datenbank...), live und durchsuchbar, im Protokoll-Viewer neben Diariz. Lassen Sie ihn offen, wenn Sie etwas starten, um zu sehen, was passiert und ob es fehlschlägt.",
+  "logViewerOpen": "Protokoll-Viewer öffnen"
 }

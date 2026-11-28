@@ -1516,6 +1516,12 @@ export const api = {
     return data;
   },
 
+  /// The external log viewer (e.g. Dozzle) configured for this deployment, or `url: null`. Admins only.
+  async getLogViewer(): Promise<{ url: string | null }> {
+    const { data } = await http.get<{ url: string | null }>("/api/platform/log-viewer");
+    return data;
+  },
+
   async getPlatformSettings(): Promise<PlatformSettings> {
     const { data } = await http.get<PlatformSettings>("/api/platform/settings");
     return data;

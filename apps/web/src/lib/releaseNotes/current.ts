@@ -9,6 +9,19 @@ import type { Release } from "./types";
 /// safety net rather than the trigger; the historical epochs average 16.
 export const RECENT: Release[] = [
   {
+    version: "0.280.0",
+    date: "2026-11-28",
+    pr: 7,
+    fork: true,
+    headline: "Open the services' logs from Settings → Maintenance",
+    summary:
+      "Administrators can now reach every service's log from the app. Settings → Maintenance has a new **Logs** section with a button that opens the log viewer running beside Diariz in a new tab: the API, the transcription worker, the web server and the database each have their log there, live, searchable and viewable side by side. Keep it open while you start something and you see what happens, and where it fails.\n\nThe viewer is configured per installation with `Logs__ViewerUrl` (for example Dozzle on http://localhost:8082). Diariz only links to it, so the API is given no access to Docker; where no viewer is configured the section does not appear.",
+    added: [
+      "Settings → Maintenance → Logs: opens the configured log viewer (every service's log, live and searchable) in a new tab",
+      "Logs__ViewerUrl configuration and GET /api/platform/log-viewer",
+    ],
+  },
+  {
     version: "0.279.2",
     date: "2026-11-28",
     pr: 6,

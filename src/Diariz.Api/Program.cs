@@ -54,6 +54,7 @@ builder.Services.Configure<ChatOptions>(builder.Configuration.GetSection(ChatOpt
 builder.Services.Configure<DictationOptions>(builder.Configuration.GetSection(DictationOptions.Section));
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.Section));
 builder.Services.Configure<AppPublicOptions>(builder.Configuration.GetSection(AppPublicOptions.Section));
+builder.Services.Configure<LogViewerOptions>(builder.Configuration.GetSection(LogViewerOptions.Section));
 builder.Services.Configure<IdentificationOptions>(builder.Configuration.GetSection(IdentificationOptions.Section));
 builder.Services.Configure<UploadOptions>(builder.Configuration.GetSection(UploadOptions.Section));
 builder.Services.Configure<LiveCaptureOptions>(builder.Configuration.GetSection(LiveCaptureOptions.Section));

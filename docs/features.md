@@ -1217,6 +1217,10 @@ deletes the original audio of recordings older than a chosen number of days (def
 server-local time), keeping the transcript. Only fully transcribed recordings are eligible, and any
 recording can be marked **Protected from audio deletion** to exempt it (from both the job and manual
 deletion). A **Run now** button runs the same pass on demand. Off by default.
+- **Service logs** (administrators, Settings → Maintenance): a **Logs** section links, in a new tab, to the log
+viewer configured for the deployment with `Logs__ViewerUrl` - for example Dozzle, which shows every container's log
+live, with search and side-by-side views. Diariz only links to it (`GET /api/platform/log-viewer`), so the API needs no
+access to Docker; with no viewer configured, or an address that is not absolute http(s), the section is hidden.
 - **Backup & restore** (Platform Administrator, Settings → Maintenance): download the whole platform —
 the Postgres database (`pg_dump`) plus every stored file — as one transferable archive, and restore from
 one. Both report progress while they run: the panel shows the archive being built (the stage it is on, how
