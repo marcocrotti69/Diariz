@@ -1253,7 +1253,10 @@ export default function Recorder({
 
       sessionRef.current = session;
       streamRef.current = session.stream; // exposed so the level meter can tap it while recording
-      const recorder = new MediaRecorder(session.stream, { mimeType: "audio/webm" });
+      // 32 kbps Opus: speech is carried in full (the worker resamples to 16 kHz mono anyway), at about a
+      // quarter of the ~128 kbps Chrome picks when left to itself - smaller uploads, live chunks and files.
+      // Keep RecordingsController.LiveEstimatedBytesPerSecond in step with it.
+      const recorder = new MediaRecorder(session.stream, { mimeType: "audio/webm", audioBitsPerSecond: 32_000 });
       chunksRef.current = [];
       recorder.ondataavailable = (e) => {
         if (e.data.size === 0) return;

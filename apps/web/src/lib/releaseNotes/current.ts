@@ -9,6 +9,22 @@ import type { Release } from "./types";
 /// safety net rather than the trigger; the historical epochs average 16.
 export const RECENT: Release[] = [
   {
+    version: "0.279.2",
+    date: "2026-11-28",
+    pr: 6,
+    fork: true,
+    headline: "Browser recordings are about a quarter of the size, and transcripts name the model that made them",
+    summary:
+      "Recordings made in the browser now take about a quarter of the space. Left to itself Chrome encoded a take at around 128 kbps, close to 60 MB an hour; the recorder now asks for 32 kbps, about 14 MB an hour. Speech loses nothing at that rate, and the transcription is unchanged: it always works from 16 kHz mono audio, whatever arrives. Uploads, the pieces sent while you record and the stored files all shrink with it, and the storage estimate made when a live recording starts follows the new rate, so a long meeting is no longer turned away near your quota when it would have fitted.\n\nSeparately, each transcription is now labelled with the Whisper model that actually produced it. The label used to read large-v3 even on an installation running a smaller model.",
+    changed: [
+      "The recorder encodes Opus at 32 kbps instead of the browser's default (~128 kbps): about 14 MB an hour instead of about 58 MB",
+      "The storage estimate taken when a live recording starts uses the new rate",
+    ],
+    fixed: [
+      "A transcription was labelled whisperx-large-v3 whatever model the worker ran; the label now follows WHISPER_MODEL",
+    ],
+  },
+  {
     version: "0.279.1",
     date: "2026-11-28",
     pr: 5,

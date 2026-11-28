@@ -127,6 +127,20 @@ public class LiveRecordingControllerTests
     }
 
     [Fact]
+    public async Task Begin_EstimatesAtTheRecordersBitrate_SoAnHourFitsInTwentyMegabytes()
+    {
+        // The recorder encodes at 32 kbps (4 KB/s): an hour is ~14.4 MB. Estimating at the browser's old
+        // default (~16 KB/s, ~58 MB an hour) refused captures that would have fitted comfortably.
+        using var db = TestDb.Create();
+        var me = Guid.NewGuid();
+        await LiveTestSupport.SeedUser(db, me, quotaBytes: 20_000_000);
+
+        var result = await LiveTestSupport.Build(db, me).BeginLive(Req(expectedDurationMs: 60 * 60 * 1000));
+
+        Assert.IsType<CreatedAtActionResult>(result.Result);
+    }
+
+    [Fact]
     public async Task Begin_WhenTheEstimateWouldExceedQuota_Returns413()
     {
         using var db = TestDb.Create();

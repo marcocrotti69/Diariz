@@ -138,10 +138,14 @@ class FakeMediaRecorder {
   ondataavailable: ((e: unknown) => void) | null = null;
   onstop: (() => void) | null = null;
   state = "inactive";
+  /// The most recently constructed recorder, so a test can read the options the take was started with.
+  static last: FakeMediaRecorder | null = null;
   constructor(
     public stream: unknown,
     public opts: unknown,
-  ) {}
+  ) {
+    FakeMediaRecorder.last = this;
+  }
   start() {
     this.state = "recording";
   }
@@ -3223,5 +3227,27 @@ describe("Recorder AI processing options", () => {
     fireEvent.change(input, { target: { files: [file] } });
 
     expect(uploadFiles).toHaveBeenCalledWith([file], undefined, someOff);
+  });
+});
+
+describe("Recorder encoding", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    FakeMediaRecorder.last = null;
+    (listInputDevices as Mock).mockResolvedValue({ devices: [], hasLabels: false });
+    (getStream as Mock).mockResolvedValue(fakeSession);
+    (api.beginLive as Mock).mockRejectedValue(new Error("no live"));
+  });
+
+  // Left to the browser, Chrome encodes a take at about 128 kbps (~58 MB an hour). Opus carries speech
+  // fully at 32 kbps, the worker resamples everything to 16 kHz mono anyway, so a quarter of the bytes
+  // cost the transcript nothing - and every upload, live chunk and stored file shrinks with it.
+  it("records Opus at 32 kbps, which is plenty for speech", async () => {
+    render(<Recorder onUploaded={() => {}} />);
+    fireEvent.click(await screen.findByRole("button", { name: /record/i }));
+    await screen.findByRole("button", { name: /^stop$/i });
+
+    expect(FakeMediaRecorder.last?.opts).toEqual({ mimeType: "audio/webm", audioBitsPerSecond: 32_000 });
   });
 });

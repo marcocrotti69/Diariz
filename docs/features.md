@@ -652,6 +652,10 @@ consenting to it. Re-extracting action items keeps the pinned ones and replaces 
 asked together with the minutes, the minutes are regenerated after the actions so they list the new set. If the
 work cannot be queued, nothing that was not queued changes - a recording is never left stuck on Summarising. The
 same operation is `POST /api/recordings/{id}/process-ai` for integrations and the n8n node.
+- **Recording size.** The browser recorder encodes mono Opus at **32 kbps** (about 14 MB an hour, against about 58 MB
+at the browser's own default). Speech loses nothing at that rate, and the transcript is unaffected: the worker always
+decodes to 16 kHz mono. Each transcription is labelled with the Whisper model that produced it
+(`Transcription__DefaultModel`, derived from `WHISPER_MODEL` in the compose files).
 - **AI steps per recording.** The recorder's **AI** menu lists the five steps that can run once a recording is
 transcribed - summary, meeting minutes, action items, tags and the search index - and the take runs only the ticked
 ones. It starts from your defaults in **Settings > Recordings > AI steps after transcription**, is locked while
