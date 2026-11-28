@@ -9,6 +9,21 @@ import type { Release } from "./types";
 /// safety net rather than the trigger; the historical epochs average 16.
 export const RECENT: Release[] = [
   {
+    version: "0.285.1",
+    date: "2026-11-28",
+    pr: 17,
+    fork: true,
+    headline: "The Claude Code menu works on computers where WSL shares Windows' network",
+    summary:
+      "On a computer where WSL runs in mirrored networking mode, the Claude Code bridge could not start and the Claude Code menu never appeared: WSL reserves a block of ports there that no Windows tool shows, and the bridge's port was inside it. The bridge now uses port 27321, below that block, and a computer can give it a port of its own in bridge.local.json if that one is taken too; saving personal actions keeps it. After updating, run the bridge installer again on each computer. If the log still says it cannot listen on its port, the help article Minutes with your own Claude Code explains how to choose another.",
+    fixed: [
+      "The Claude Code bridge could not start on a computer where WSL runs in mirrored networking mode, so the Claude Code menu was missing",
+    ],
+    changed: [
+      "The Claude Code bridge listens on port 27321 instead of 47321; a computer can set its own port in bridge.local.json",
+    ],
+  },
+  {
     version: "0.285.0",
     date: "2026-11-28",
     pr: 15,

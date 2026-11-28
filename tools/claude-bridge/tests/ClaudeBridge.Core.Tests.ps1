@@ -4,7 +4,7 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Import-Module (Join-Path $here '..\ClaudeBridge.Core.psm1') -Force
 
 $config = [pscustomobject]@{
-    port           = 47321
+    port           = 27321
     allowedOrigins = @('http://localhost:8081')
     allowedTools   = @('mcp__diariz__get_transcript', 'Skill')
     actions        = @(
@@ -30,11 +30,11 @@ Describe 'Test-BridgeOrigin' {
 Describe 'Test-BridgeHost' {
     # Guards against DNS rebinding: a page on another name that resolves to 127.0.0.1 sends its own Host.
     It 'accepts the loopback names on the bridge port' {
-        Test-BridgeHost -HostHeader '127.0.0.1:47321' -Port 47321 | Should Be $true
-        Test-BridgeHost -HostHeader 'localhost:47321' -Port 47321 | Should Be $true
+        Test-BridgeHost -HostHeader '127.0.0.1:27321' -Port 27321 | Should Be $true
+        Test-BridgeHost -HostHeader 'localhost:27321' -Port 27321 | Should Be $true
     }
     It 'rejects any other host name' {
-        Test-BridgeHost -HostHeader 'attacker.example:47321' -Port 47321 | Should Be $false
+        Test-BridgeHost -HostHeader 'attacker.example:27321' -Port 27321 | Should Be $false
     }
 }
 
@@ -124,5 +124,46 @@ Describe 'Merge-BridgeActions' {
     It 'drops an invalid personal action instead of failing' {
         $local = @([pscustomobject]@{ id = 'bad id'; label = 'x'; prompt = 'no id' })
         @(Merge-BridgeActions -Shared $shared -Personal $local).Count | Should Be 1
+    }
+}
+
+Describe 'bridge.json default port' {
+    # WSL in networkingMode=mirrored reserves a block of Linux's ephemeral range (32768-60999) on Windows too,
+    # invisibly to netstat: a bridge port in there cannot be opened ("file in use"). Measured on a real PC: 44620-48715.
+    $shipped = [IO.File]::ReadAllText((Join-Path $here '..\bridge.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
+    It 'sits below the Linux ephemeral range that WSL mirrored mode reserves' {
+        ([int]$shipped.port -ge 1024 -and [int]$shipped.port -lt 32768) | Should Be $true
+    }
+}
+
+Describe 'Resolve-BridgePort' {
+    $shared = [pscustomobject]@{ port = 27321 }
+    It 'uses the team port when there is no local configuration' {
+        Resolve-BridgePort -Shared $shared -Local $null | Should Be 27321
+    }
+    It 'uses the team port when the local configuration names none' {
+        Resolve-BridgePort -Shared $shared -Local ([pscustomobject]@{ actions = @() }) | Should Be 27321
+    }
+    It 'uses the port set in bridge.local.json on this PC' {
+        Resolve-BridgePort -Shared $shared -Local ([pscustomobject]@{ port = 28111 }) | Should Be 28111
+    }
+    It 'ignores a local port that is not a usable TCP port' {
+        Resolve-BridgePort -Shared $shared -Local ([pscustomobject]@{ port = 80 }) | Should Be 27321
+        Resolve-BridgePort -Shared $shared -Local ([pscustomobject]@{ port = 70000 }) | Should Be 27321
+        Resolve-BridgePort -Shared $shared -Local ([pscustomobject]@{ port = 'abc' }) | Should Be 27321
+    }
+}
+
+Describe 'New-BridgeLocalConfig' {
+    $actions = @([pscustomobject]@{ id = 'recap'; label = 'Recap'; prompt = 'b {recordingId}' })
+    It 'keeps the local port when the personal actions are saved' {
+        $saved = New-BridgeLocalConfig -Existing ([pscustomobject]@{ port = 28111; actions = @() }) -Actions $actions
+        $saved.port | Should Be 28111
+        @($saved.actions).Count | Should Be 1
+    }
+    It 'writes no port when none was set' {
+        $saved = New-BridgeLocalConfig -Existing $null -Actions $actions
+        $saved.Contains('port') | Should Be $false
+        @($saved.actions)[0].id | Should Be 'recap'
     }
 }

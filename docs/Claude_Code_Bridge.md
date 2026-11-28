@@ -6,7 +6,7 @@ API key and no per-use cost in Diariz. Claude Code reads the recording over Diar
 document back onto the recording as a Markdown attachment, which you open, edit or download like any other.
 
 The piece in the middle is a small **bridge** on each computer ([tools/claude-bridge](../tools/claude-bridge)): a
-PowerShell script listening on `127.0.0.1:47321` that receives "run action X on recording Y" from the Diariz page
+PowerShell script listening on `127.0.0.1:27321` that receives "run action X on recording Y" from the Diariz page
 in your browser and starts `claude -p`. Each computer that wants the menu needs its own bridge.
 
 ## Set it up (once per computer)
@@ -60,6 +60,14 @@ Anything else (shell commands, writing files) is refused, because a headless run
 - *The menu does not appear*: the card in Preferences > Integrations says whether the bridge answers. Start it
   with the installer, or check the log. If your Diariz is not at `http://localhost:8081`, add its address to
   `allowedOrigins`.
+- *The log says "cannot listen on port ..."*: something on this PC holds the bridge port. The usual cause is WSL with
+  `networkingMode=mirrored` in `.wslconfig`: it reserves a block of Linux's ephemeral range (32768-60999) on
+  Windows too - measured once as 44620-48715 - and those ports appear in neither `netstat` nor
+  `netsh int ipv4 show excludedportrange`. That is why the default port, 27321, sits below that range (0.285.1;
+  before, it was 47321). If the port is still taken, give this PC its own: add `"port": 28123` (any free port from
+  1024 up) to `%LOCALAPPDATA%\DiarizClaudeBridge\bridge.local.json` next to `actions`, restart the bridge (run the
+  installer again), and set the same address, `http://127.0.0.1:28123`, in the Claude Code on this PC card.
+  Saving personal actions from Diariz keeps that `port`.
 - *The run fails*: the message under the menu is Claude Code's own output. "MCP server not connected" means step 2;
   an unknown skill means step 3.
 - Tests for the bridge's rules: `powershell -NoProfile -ExecutionPolicy Bypass -Command "Invoke-Pester tools\claude-bridge\tests"`.
